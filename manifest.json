@@ -1,0 +1,16 @@
+{
+ "name": "Chạm Để Ngộ — Trải Nghiệm Phật Pháp Tương Tác",
+ "short_name": "Chạm Để Ngộ",
+ "description": "Game và không gian tương tác giúp người mới tự chạm vào giáo lý Phật giáo một cách sinh động, dễ hiểu và tĩnh tại.",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "background_color": "#F6F1E7",
+ "theme_color": "#B85D3B",
+ "icons": [
+    {
+ "src": "assets/icon.svg",
+ "sizes": "any",
+ "type": "image/svg+xml"
+    }
+  ]
+}

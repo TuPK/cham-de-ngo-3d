@@ -1,0 +1,10 @@
+.DS_Store
+**/.DS_Store
+.git
+.gitignore
+docs/
+deploy/
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.md

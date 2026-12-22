@@ -1,0 +1,715 @@
+/* ==========================================================================
+   CHIBI STORYBOOK UI DESIGN SYSTEM — CHẠM ĐỂ NGỘ
+   Đồng bộ toàn bộ khung viền text, button, chip, card, modal, table, input
+   với phong cách 3D Chibi nét mực nâu ấm (#3D2922) & màu pastel dịu mắt.
+   ========================================================================== */
+
+:root {
+  --chibi-ink: #3D2922;
+  --chibi-ink-muted: #6A4F44;
+  --chibi-surface: #FFF9EE;
+  --chibi-surface-2: #FFF2DC;
+  --chibi-surface-3: #F6E5C6;
+  --chibi-surface-glass: rgba(255, 249, 238, 0.95);
+  --chibi-highlight: rgba(255, 255, 255, 0.88);
+  --chibi-border-soft: rgba(61, 41, 34, 0.24);
+  --chibi-shadow-xs: 0 2px 0 #3D2922;
+  --chibi-shadow-sm: 0 3px 0 #3D2922, 0 5px 12px rgba(61, 41, 34, 0.10);
+  --chibi-shadow-md: 0 5px 0 #3D2922, 0 12px 24px rgba(61, 41, 34, 0.14);
+  --chibi-shadow-lg: 0 7px 0 #3D2922, 0 18px 36px rgba(61, 41, 34, 0.18);
+  --chibi-focus-ring: 0 0 0 3px rgba(224, 164, 59, 0.38);
+
+  /* Tinh chỉnh palette nền & chữ ấm dịu, không chói */
+  --bg: #F5ECDC;
+  --surface: rgba(255, 249, 238, 0.94);
+  --surface-strong: #FFF9EE;
+  --surface-subtle: #F9ECD5;
+  --ink: #35231D;
+  --ink-muted: #654C42;
+  --ink-soft: #8A6F62;
+  --accent: #D46542;
+  --accent-hover: #BD5231;
+  --sage: #4B8562;
+  --gold: #DCA038;
+  --danger: #D1524F;
+  --border: #3D2922;
+  --radius: 22px;
+  --radius-sm: 16px;
+  --font-sans: "Quicksand", "Nunito", "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Quicksand", "Baloo 2", "Newsreader", "Lora", Georgia, serif;
+}
+
+[data-theme="dark"] {
+  --chibi-ink: #725A4F;
+  --chibi-ink-muted: #A99384;
+  --chibi-drop: #0D090C;
+  --chibi-surface: #231E25;
+  --chibi-surface-2: #2C2530;
+  --chibi-surface-3: #352D3A;
+  --chibi-surface-glass: rgba(35, 30, 37, 0.95);
+  --chibi-highlight: rgba(255, 238, 214, 0.11);
+  --chibi-border-soft: rgba(235, 210, 185, 0.22);
+  --chibi-shadow-xs: 0 2px 0 #0D090C;
+  --chibi-shadow-sm: 0 3px 0 #0D090C, 0 6px 14px rgba(0, 0, 0, 0.36);
+  --chibi-shadow-md: 0 5px 0 #0D090C, 0 12px 26px rgba(0, 0, 0, 0.46);
+  --chibi-shadow-lg: 0 7px 0 #0D090C, 0 20px 42px rgba(0, 0, 0, 0.58);
+  --chibi-focus-ring: 0 0 0 3px rgba(232, 184, 98, 0.32);
+
+  --bg: #17141A;
+  --surface: rgba(35, 30, 37, 0.94);
+  --surface-strong: #231E25;
+  --surface-subtle: #2D2631;
+  --ink: #F7EFE2;
+  --ink-muted: #CBBCA9;
+  --ink-soft: #9B8D7E;
+  --accent: #E68560;
+  --accent-hover: #F29875;
+  --sage: #78B890;
+  --gold: #E8BC66;
+  --danger: #EC7370;
+  --border: #725A4F;
+}
+
+/* Giữ font serif dễ đọc cho đoạn văn dài trong bài kinh / bài đọc */
+.sr-p,
+.sr-list,
+.sr-olist,
+.tt-article-prose p {
+  font-family: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ==================== CUSTOM CHIBI SCROLLBAR ==================== */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--chibi-ink) 32%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--chibi-ink) 55%, transparent);
+  background-clip: padding-box;
+}
+
+/* ==================== 1. BUTTONS, PILLS & TOPBAR ==================== */
+.brand-pill,
+.hud-btn,
+.btn,
+.tt-btn,
+.sr-pill,
+.sr-book-quick-btn,
+.sr-cross-hint-btn,
+.tea-hold-btn,
+.tt-play-circle {
+  border: 2px solid var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-sm), inset 0 2px 0 var(--chibi-highlight) !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.16s ease,
+              border-color 0.16s ease !important;
+}
+
+.brand-pill,
+.hud-btn,
+.tt-btn,
+.sr-pill {
+  background: var(--chibi-surface-glass);
+}
+
+.brand-pill:hover,
+.hud-btn:hover,
+.btn:hover,
+.tt-btn:hover,
+.sr-pill:hover,
+.sr-book-quick-btn:hover,
+.sr-cross-hint-btn:hover,
+.tea-hold-btn:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--chibi-ink) !important;
+  box-shadow: 0 5px 0 var(--chibi-ink), 0 8px 16px rgba(61, 41, 34, 0.16), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+[data-theme="dark"] .brand-pill:hover,
+[data-theme="dark"] .hud-btn:hover,
+[data-theme="dark"] .btn:hover,
+[data-theme="dark"] .tt-btn:hover,
+[data-theme="dark"] .sr-pill:hover,
+[data-theme="dark"] .sr-book-quick-btn:hover,
+[data-theme="dark"] .sr-cross-hint-btn:hover,
+[data-theme="dark"] .tea-hold-btn:hover {
+  box-shadow: 0 5px 0 var(--chibi-drop), 0 10px 20px rgba(0, 0, 0, 0.45), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.brand-pill:active,
+.hud-btn:active,
+.btn:active,
+.tt-btn:active,
+.sr-pill:active,
+.sr-book-quick-btn:active,
+.sr-cross-hint-btn:active,
+.tea-hold-btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: var(--chibi-shadow-xs), inset 0 1px 0 var(--chibi-highlight) !important;
+}
+
+.brand-pill img,
+.tt-brand img {
+  border: 2px solid var(--chibi-ink);
+  border-radius: 10px;
+  box-shadow: var(--chibi-shadow-xs);
+  background: var(--chibi-surface-2);
+}
+
+.btn-primary,
+.tt-btn-primary {
+  background: var(--accent) !important;
+  color: #FFFDF8 !important;
+}
+.btn-sage,
+.tt-btn-sage {
+  background: var(--sage) !important;
+  color: #FFFDF8 !important;
+}
+.btn-secondary {
+  background: var(--chibi-surface-2) !important;
+}
+.btn-ghost,
+.tt-btn-ghost {
+  background: var(--chibi-surface) !important;
+  border-style: dashed !important;
+}
+.narration-pill {
+  background: color-mix(in srgb, var(--gold) 22%, var(--chibi-surface)) !important;
+}
+.narration-icon-badge {
+  border: 1.5px solid var(--chibi-ink);
+}
+.hud-btn.music-playing {
+  background: color-mix(in srgb, var(--sage) 24%, var(--chibi-surface)) !important;
+  color: var(--ink) !important;
+}
+
+/* ==================== 2. CARDS, PANELS & MODALS ==================== */
+.glass-card,
+.dock-item,
+.reigns-card,
+.modal-box,
+.sutra-group-card,
+.sr-modal,
+.sr-lib-card,
+.tt-hero,
+.tt-card,
+.tt-reader-sheet,
+.tt-streak-card,
+.admin-lock-card,
+.admin-stat-card,
+.admin-panel {
+  border: 2.5px solid var(--chibi-ink) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--chibi-shadow-md), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.glass-card,
+.dock-item,
+.reigns-card,
+.modal-box,
+.sutra-group-card,
+.sr-lib-card,
+.tt-card,
+.tt-streak-card,
+.admin-lock-card,
+.admin-stat-card,
+.admin-panel {
+  background: var(--chibi-surface-glass);
+}
+
+.modal-box,
+.sr-modal,
+.tt-reader-sheet,
+.tt-hero {
+  border-radius: 28px !important;
+  box-shadow: var(--chibi-shadow-lg), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.dock-item,
+.sr-lib-card,
+.tt-card {
+  border-radius: 20px !important;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.16s ease,
+              background-color 0.16s ease !important;
+}
+
+.dock-item:hover,
+.dock-item.hovered,
+.sr-lib-card:hover,
+.tt-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--chibi-ink) !important;
+  background: var(--chibi-surface) !important;
+  box-shadow: var(--chibi-shadow-lg), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.dock-item:active,
+.sr-lib-card:active,
+.tt-card:active {
+  transform: translateY(1px) !important;
+  box-shadow: var(--chibi-shadow-sm) !important;
+}
+
+/* Sticky nav bar (Tỉnh Thức) */
+.tt-nav {
+  border-bottom: 2.5px solid var(--chibi-ink) !important;
+  background: var(--chibi-surface-glass) !important;
+  box-shadow: 0 4px 0 rgba(61, 41, 34, 0.10);
+}
+
+/* ==================== 3. TEXT FRAMES, QUOTES & CALLOUTS ==================== */
+.dharma-toast-card,
+.sutra-gatha-card,
+.sr-books-banner,
+.sr-book-header-card,
+.sr-checklist-box,
+.sr-ref-banner,
+.tt-reflection-box,
+.admin-sync-box,
+.karma-result-card,
+.karma-realm-detail,
+.chaos-trap {
+  border: 2.5px solid var(--chibi-ink) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--chibi-shadow-sm), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.dharma-toast-card {
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF3D6 100%) !important;
+}
+[data-theme="dark"] .dharma-toast-card {
+  background: linear-gradient(180deg, #2D2620 0%, #241E24 100%) !important;
+}
+
+.sr-quote,
+.tt-hero-quote,
+.tt-article-quote {
+  border: 2px solid var(--chibi-ink) !important;
+  border-left: 6px solid var(--gold) !important;
+  border-radius: 18px !important;
+  background: var(--chibi-surface-2) !important;
+  padding: 14px 18px !important;
+  box-shadow: var(--chibi-shadow-xs), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.center-verse-overlay blockquote {
+  border: 2.5px solid var(--gold) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 6px 0 #1C1310, 0 18px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+.sr-cross-hint,
+.vault-card,
+.sutra-entry,
+.dharma-chain-box,
+.nidana-detail,
+.krd-lesson,
+.karma-meter-card,
+.karma-law-box,
+.duyen-selector,
+.slider-box,
+.sr-ch-nav,
+.sr-lib-book-row,
+.sr-banner-book-item,
+.tt-player,
+.audio-source-box,
+.admin-post-item,
+.tt-empty {
+  border: 2px solid var(--chibi-ink) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--chibi-shadow-xs), inset 0 1.5px 0 var(--chibi-highlight) !important;
+}
+
+.vault-card.locked,
+.tt-empty,
+.audio-source-box,
+.sr-cross-hint {
+  border-style: dashed !important;
+}
+
+.chibi-inline-box {
+  background: var(--chibi-surface-2) !important;
+  border: 2px solid var(--chibi-ink) !important;
+  border-radius: 15px !important;
+  box-shadow: var(--chibi-shadow-xs), inset 0 1.5px 0 var(--chibi-highlight) !important;
+}
+
+/* Tiêu đề trang chủ nổi rõ trên nền 3D sáng */
+.hub-hero h1 {
+  color: var(--ink);
+  text-shadow:
+    0 2px 0 var(--chibi-surface),
+    0 -1px 0 var(--chibi-surface),
+    2px 0 0 var(--chibi-surface),
+    -2px 0 0 var(--chibi-surface),
+    0 4px 16px rgba(61, 41, 34, 0.16);
+}
+[data-theme="dark"] .hub-hero h1 {
+  text-shadow: 0 3px 0 #0D090C, 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+/* Tiêu đề mục trong trình đọc kinh */
+.sr-h2 {
+  border-bottom: 2.5px dashed color-mix(in srgb, var(--chibi-ink) 38%, transparent) !important;
+  padding-bottom: 10px !important;
+}
+.sr-hero {
+  border-bottom: 2.5px dashed color-mix(in srgb, var(--chibi-ink) 35%, transparent) !important;
+}
+.sr-header,
+.sr-lib-controls,
+.sr-art-topbar,
+.sr-tabs-bar,
+.sr-book-switcher,
+.sr-toc-header,
+.tt-reader-bar {
+  border-bottom: 2px solid var(--chibi-ink) !important;
+}
+.sr-toc-sidebar {
+  border-right: 2px solid var(--chibi-ink) !important;
+  background: var(--chibi-surface-2) !important;
+}
+.sr-art-footer {
+  border-top: 2px dashed color-mix(in srgb, var(--chibi-ink) 35%, transparent) !important;
+}
+.sr-lib-foot,
+.tt-card-foot,
+.tt-player-extras {
+  border-top: 2px dashed var(--chibi-border-soft) !important;
+}
+
+/* ==================== 4. TABLES (BẢNG BIỂU PHONG CÁCH CHIBI) ==================== */
+.sr-table-wrap {
+  border: 2.5px solid var(--chibi-ink) !important;
+  border-radius: 18px !important;
+  background: var(--chibi-surface) !important;
+  box-shadow: var(--chibi-shadow-sm) !important;
+  overflow: hidden;
+}
+
+.sr-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+.sr-table thead th,
+.sr-table th {
+  background: var(--chibi-surface-3) !important;
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+  padding: 11px 14px !important;
+  border-bottom: 2.5px solid var(--chibi-ink) !important;
+  border-right: 1.5px dashed var(--chibi-border-soft);
+}
+
+.sr-table th:last-child,
+.sr-table td:last-child {
+  border-right: none;
+}
+
+.sr-table td {
+  padding: 10px 14px !important;
+  border-bottom: 1.5px dashed var(--chibi-border-soft) !important;
+  border-right: 1.5px dashed color-mix(in srgb, var(--chibi-border-soft) 65%, transparent);
+  background: var(--chibi-surface);
+}
+
+.sr-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--chibi-surface-2) 65%, var(--chibi-surface));
+}
+
+.sr-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--gold) 18%, var(--chibi-surface));
+}
+
+.sr-table tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* ==================== 5. TABS, CHIPS, BADGES & INTERACTIVE ITEMS ==================== */
+.subtabs,
+.tt-tabs,
+.sr-mode-switch {
+  border: 2px solid var(--chibi-ink) !important;
+  background: var(--chibi-surface-2) !important;
+  box-shadow: var(--chibi-shadow-xs) !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+}
+
+.subtab-btn.active,
+.tt-tab.active,
+.sr-mode-btn.active {
+  border: 2px solid var(--chibi-ink) !important;
+  box-shadow: 0 2px 0 var(--chibi-ink) !important;
+}
+[data-theme="dark"] .subtab-btn.active,
+[data-theme="dark"] .tt-tab.active,
+[data-theme="dark"] .sr-mode-btn.active {
+  box-shadow: 0 2px 0 var(--chibi-drop) !important;
+}
+
+.chip-btn,
+.tt-chip,
+.nidana-chip,
+.tue-nhan-preset,
+.glass-pill,
+.sr-tab-btn,
+.choice-btn,
+.karma-act-btn,
+.lib-step-btn,
+.quanchieu-btn {
+  border: 2px solid var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-xs), inset 0 1.5px 0 var(--chibi-highlight) !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease,
+              background-color 0.14s ease !important;
+}
+
+.chip-btn:hover,
+.tt-chip:hover,
+.nidana-chip:hover,
+.tue-nhan-preset:hover,
+.sr-tab-btn:hover,
+.choice-btn:hover,
+.karma-act-btn:hover,
+.lib-step-btn:hover,
+.quanchieu-btn:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-sm), inset 0 1.5px 0 var(--chibi-highlight) !important;
+}
+
+.chip-btn:active,
+.tt-chip:active,
+.nidana-chip:active,
+.tue-nhan-preset:active,
+.choice-btn:active,
+.karma-act-btn:active,
+.lib-step-btn:active,
+.quanchieu-btn:active {
+  transform: translateY(1px) !important;
+  box-shadow: 0 1px 0 var(--chibi-ink) !important;
+}
+
+.sr-tab-btn {
+  border-radius: 999px !important;
+  background: var(--chibi-surface) !important;
+}
+.sr-tab-btn.active {
+  background: color-mix(in srgb, var(--gold) 28%, var(--chibi-surface)) !important;
+  color: var(--ink) !important;
+}
+
+.sr-toc-item {
+  border: 1.5px solid transparent;
+  border-radius: 12px !important;
+}
+.sr-toc-item:hover,
+.sr-toc-item.active-ch {
+  border-color: var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-xs);
+}
+
+/* Sticker Badges */
+.badge-count,
+.done-tag,
+.pending-tag,
+.veh-badge,
+.sr-badge,
+.sr-num,
+.sr-meta-book-pill,
+.tt-badge,
+.trap-badge,
+.lib-num,
+.tt-streak-num {
+  border: 1.5px solid var(--chibi-ink) !important;
+  box-shadow: 0 1.5px 0 var(--chibi-ink);
+}
+[data-theme="dark"] .badge-count,
+[data-theme="dark"] .done-tag,
+[data-theme="dark"] .pending-tag,
+[data-theme="dark"] .veh-badge,
+[data-theme="dark"] .sr-badge,
+[data-theme="dark"] .sr-num,
+[data-theme="dark"] .sr-meta-book-pill,
+[data-theme="dark"] .tt-badge,
+[data-theme="dark"] .trap-badge,
+[data-theme="dark"] .lib-num,
+[data-theme="dark"] .tt-streak-num {
+  box-shadow: 0 1.5px 0 var(--chibi-drop);
+}
+
+/* ==================== 6. INPUTS, METERS, ART FRAMES & OVERLAYS ==================== */
+.journal-input,
+.text-input,
+.sr-search,
+.sr-ch-search,
+.tt-search-input,
+.tt-input,
+.tt-select,
+.tt-textarea,
+.admin-pin-input,
+#hub-search-input {
+  border: 2px solid var(--chibi-ink) !important;
+  border-radius: 15px !important;
+  background: var(--chibi-surface) !important;
+  box-shadow: inset 0 2px 0 rgba(61, 41, 34, 0.08), var(--chibi-shadow-xs) !important;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+.sr-search,
+.tt-search-input,
+#hub-search-input {
+  border-radius: 999px !important;
+}
+
+.journal-input:focus,
+.text-input:focus,
+.sr-search:focus,
+.sr-ch-search:focus,
+.tt-search-input:focus,
+.tt-input:focus,
+.tt-select:focus,
+.tt-textarea:focus,
+.admin-pin-input:focus,
+#hub-search-input:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--chibi-focus-ring), var(--chibi-shadow-xs) !important;
+}
+
+.meter-bar {
+  height: 12px !important;
+  border: 2px solid var(--chibi-ink) !important;
+  background: var(--chibi-surface-3) !important;
+  box-shadow: inset 0 2px 0 rgba(61, 41, 34, 0.12);
+}
+
+.tue-nhan-bar {
+  border: 2.5px solid var(--chibi-ink) !important;
+  border-radius: 22px !important;
+  background: var(--chibi-surface-glass) !important;
+  box-shadow: var(--chibi-shadow-md), inset 0 2px 0 var(--chibi-highlight) !important;
+}
+
+.realm-art-banner,
+.inspector-art-preview {
+  border: 2.5px solid var(--chibi-ink) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--chibi-shadow-sm) !important;
+}
+
+.swatch {
+  border: 2px solid var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-xs);
+}
+.swatch.active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--chibi-surface), 0 0 0 5px var(--chibi-ink) !important;
+}
+
+.breath-circle {
+  border: 3px solid var(--chibi-ink) !important;
+  box-shadow: var(--chibi-shadow-md), inset 0 3px 0 var(--chibi-highlight);
+}
+
+#hover-label,
+.toast,
+.tt-toast {
+  border: 2px solid var(--chibi-ink) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--chibi-shadow-sm) !important;
+}
+
+.toast,
+.tt-toast {
+  background: var(--chibi-ink) !important;
+  color: #FFF9EE !important;
+}
+[data-theme="dark"] .toast,
+[data-theme="dark"] .tt-toast {
+  background: #FFF2DC !important;
+  color: #2B1C16 !important;
+  border-color: var(--chibi-drop) !important;
+}
+
+.sr-content-body code {
+  border: 1.5px solid var(--chibi-border-soft);
+  background: var(--chibi-surface-2);
+  border-radius: 8px;
+  padding: 1px 6px;
+}
+
+.sr-progress-track {
+  height: 5px !important;
+  background: var(--chibi-surface-3) !important;
+  border-bottom: 1.5px solid var(--chibi-ink);
+}
+
+/* ==================== 7. HUB PAGINATED CHIBI SLIDER ==================== */
+.hub-dock-wrap {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 4px;
+}
+
+.hub-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hub-slider-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0 !important;
+  flex-shrink: 0;
+  justify-content: center;
+  font-size: 1.55rem !important;
+  line-height: 1;
+}
+
+.hub-slider-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+  box-shadow: var(--chibi-shadow-xs) !important;
+}
+
+.hub-dock {
+  flex: 1;
+  min-width: 0;
+  display: grid !important;
+  grid-template-columns: repeat(var(--dock-cols, 6), minmax(0, 1fr)) !important;
+  gap: 11px !important;
+  overflow: visible !important;
+  padding: 6px 2px 10px !important;
+}
+
+.hub-dock .dock-item {
+  min-width: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100%;
+}
+
+.hub-page-pill {
+  padding: 5px 12px !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap;
+}

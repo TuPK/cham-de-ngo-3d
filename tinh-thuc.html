@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Tỉnh Thức Mỗi Ngày — Chạm Để Ngộ</title>
+ <meta name="description" content="Những bài đọc ngắn và âm thanh tỉnh thức mỗi ngày, hàng tuần và hàng tháng giúp bạn dừng lại, lắng nghe và an yên giữa đời thường." />
+ <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/tinh-thuc.css" />
+  <link rel="stylesheet" href="css/chibi-ui.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+ <header class="tt-nav">
+ <div class="tt-nav-inner">
+ <a class="tt-brand" href="index.html">
+ <img src="assets/icon.svg" alt="Logo Chạm Để Ngộ" />
+ <span>
+ <span class="tt-brand-title">Tỉnh Thức Mỗi Ngày</span>
+ <span class="tt-brand-sub">Chạm Để Ngộ • Đọc chậm &amp; Nghe sâu</span>
+ </span>
+ </a>
+
+ <div class="tt-nav-actions">
+ <a class="tt-btn" href="index.html">← Về Trang Chính</a>
+ <button class="tt-btn" id="btn-chime" type="button" title="Thỉnh một tiếng chuông để dừng lại">🔔 Thỉnh chuông</button>
+ <button class="tt-btn" id="btn-theme" type="button">🌙 Thiền tối</button>
+ </div>
+ </div>
+ </header>
+
+ <main class="tt-main">
+    <!-- Gentle Arrival Header -->
+ <section class="tt-arrival">
+ <div>
+ <div class="tt-greeting-kicker" id="greeting-kicker">🌿 Chào buổi sáng an lành</div>
+ <h1 id="greeting-title">Dừng lại một chút, để lòng kịp theo kịp bước chân</h1>
+ <p class="tt-arrival-sub">Mỗi ngày một bài đọc ngắn hoặc vài phút lắng nghe — không vội vàng, chỉ cần một câu chạm vào tim là đủ cho cả ngày bình an.</p>
+ </div>
+
+ <div class="tt-streak-card" title="Số ngày liên tiếp bạn dừng lại đọc hoặc nghe bài tỉnh thức">
+ <div class="tt-streak-num" id="streak-num">0</div>
+ <div class="tt-streak-meta">
+ <strong>Chuỗi ngày tỉnh thức</strong>
+ <span id="streak-sub">Đã đọc 0 bài • Đã lưu 0 bài</span>
+ </div>
+ </div>
+ </section>
+
+    <!-- Featured Daily Spotlight -->
+ <section id="hero-container"></section>
+
+    <!-- Rhythm & Topic Filters -->
+ <section class="tt-controls">
+ <div class="tt-controls-row">
+ <div class="tt-tabs" id="cadence-tabs" role="tablist">
+ <button class="tt-tab active" data-cadence="all" type="button">Tất cả</button>
+ <button class="tt-tab" data-cadence="daily" type="button">☀️ Hàng ngày</button>
+ <button class="tt-tab" data-cadence="weekly" type="button">🌿 Hàng tuần</button>
+ <button class="tt-tab" data-cadence="monthly" type="button">🌕 Hàng tháng</button>
+ <button class="tt-tab" data-cadence="audio" type="button">🎧 Có Audio</button>
+ <button class="tt-tab" data-cadence="saved" type="button">🔖 Đã lưu</button>
+ </div>
+
+ <div class="tt-search-box">
+ <input class="tt-search-input" id="search-input" type="search" placeholder="Tìm bài đọc, câu trích dẫn, tác giả..." />
+ </div>
+ </div>
+
+ <div class="tt-topic-bar" id="topic-bar"></div>
+ </section>
+
+    <!-- Posts Grid -->
+ <section id="posts-grid" class="tt-grid"></section>
+ </main>
+
+  <!-- Contemplative Focus Reader & Audio Sanctuary Modal -->
+ <div class="tt-reader-backdrop" id="reader-backdrop" aria-hidden="true">
+ <div class="tt-reader-sheet" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+ <div class="tt-reader-bar">
+ <div class="tt-badges" id="reader-badges"></div>
+ <div class="tt-reader-tools">
+ <button class="tt-btn tt-btn-sm" id="btn-font-dec" type="button" title="Giảm cỡ chữ">A-</button>
+ <button class="tt-btn tt-btn-sm" id="btn-font-inc" type="button" title="Tăng cỡ chữ">A+</button>
+ <button class="tt-btn tt-btn-sm" id="btn-bookmark" type="button">🔖 Lưu bài</button>
+ <button class="tt-btn tt-btn-sm" id="btn-reader-close" type="button">✕ Đóng</button>
+ </div>
+ </div>
+
+ <div class="tt-reader-body" id="reader-body">
+ <h2 class="tt-article-title" id="reader-title"></h2>
+ <div class="tt-article-meta" id="reader-meta"></div>
+
+        <!-- Audio Player / Voice Reader Area -->
+ <div id="reader-audio-area"></div>
+
+        <!-- Highlighted Awakening Quote -->
+ <blockquote class="tt-article-quote" id="reader-quote"></blockquote>
+
+        <!-- Main Reading Prose -->
+ <article class="tt-article-prose" id="reader-prose"></article>
+
+        <!-- 1-Minute Reflection Prompt -->
+ <div class="tt-reflection-box" id="reader-reflection-box">
+ <div class="tt-reflection-kicker">🌱 1 phút lắng đọng sau khi đọc</div>
+ <div class="tt-reflection-q" id="reader-reflection-q"></div>
+ <textarea class="tt-textarea" id="reader-reflection-input" rows="3" placeholder="Viết một dòng nhỏ cho chính mình (chỉ lưu riêng trên máy của bạn)..."></textarea>
+ <div class="tt-reflection-actions">
+ <button class="tt-btn tt-btn-sage tt-btn-sm" id="btn-save-reflection" type="button">Lưu dòng quán chiếu</button>
+ <button class="tt-btn tt-btn-sm" id="btn-end-bell" type="button">🔔 Thỉnh chuông khép bài</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+  <!-- Soft Ambient Meditation Audio (Optional mixer under voice) -->
+ <audio id="ambient-bgm" src="./audio/atlasaudio-calm-meditation-635573.mp3" loop preload="none"></audio>
+
+  <script src="js/tinh-thuc-data.js"></script>
+  <script src="js/tinh-thuc-db.js"></script>
+  <script src="js/tinh-thuc.js"></script>
+</body>
+</html>

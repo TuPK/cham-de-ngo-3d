@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Chạm Để Ngộ — Trải Nghiệm Phật Pháp Tương Tác</title>
+ <meta name="description" content="Game và thế giới tương tác phủ trọn Bản Đồ Kinh Điển từ Tiểu Thừa / Nguyên Thủy đến Đại Thừa." />
+ <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+ <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/sutra-reader.css" />
+  <link rel="stylesheet" href="css/chibi-ui.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+ <div id="loading-screen">
+ <img src="assets/icon.svg" alt="Logo" style="width:64px;height:64px" />
+ <h2 style="font-family:var(--font-serif);font-size:1.6rem">Chạm Để Ngộ</h2>
+ <p id="loading-status" style="font-size:0.9rem;color:var(--ink-muted)">Đang khởi tạo 52 không gian thiền...</p>
+ </div>
+
+  <!-- Full-Viewport Three.js WebGL Canvas Stage -->
+ <div id="webgl-stage"></div>
+
+  <!-- 3D Hover Tooltip -->
+ <div id="hover-label"></div>
+
+  <!-- Floating Glassmorphic Calm UI HUD -->
+ <div id="hud-layer">
+ <header class="topbar">
+ <button class="brand-pill hud-interactive" id="brand-home" type="button">
+ <img src="assets/icon.svg" alt="Logo Chạm Để Ngộ" />
+ <span>
+ <span class="brand-name">Chạm Để Ngộ</span>
+ <span class="brand-tag">Bản Đồ Kinh Điển Tiểu Thừa → Đại Thừa</span>
+ </span>
+ </button>
+
+ <div class="top-actions hud-interactive">
+ <a class="hud-btn" id="btn-daily-mindfulness" href="tinh-thuc.html" style="text-decoration:none;color:inherit">🪷 Tỉnh Thức Mỗi Ngày</a>
+ <button class="hud-btn" id="btn-map" type="button">🗺️ Bản Đồ Kinh</button>
+ <button class="hud-btn" id="btn-karma-wheel" type="button">☸️ Nhân Quả • Luân Hồi</button>
+ <button class="hud-btn" id="btn-commentary" type="button">📖 Giảng Giải Kinh</button>
+ <button class="hud-btn" id="btn-breath" type="button">🔔 Thở 3 nhịp</button>
+ <button class="hud-btn" id="btn-vault" type="button">📜 Tàng Kinh <span class="badge-count" id="vault-count">0/54</span></button>
+ <button class="hud-btn" id="btn-music" type="button">🎵 Nhạc thiền</button>
+ <button class="hud-btn" id="btn-sound" type="button">🔔 Âm thanh</button>
+ <button class="hud-btn" id="btn-theme" type="button">🌙 Thiền tối</button>
+ </div>
+ </header>
+
+ <main id="scene-hud"></main>
+ </div>
+
+  <!-- Default-on Background Meditation Audio -->
+ <audio id="bgm-meditation" src="./audio/atlasaudio-calm-meditation-635573.mp3" autoplay loop preload="auto" playsinline></audio>
+
+  <!-- App Core & 3D Scenes (52 Modules / 54 Experiences + Interactive Sutra Map) -->
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sutra-commentaries.js"></script>
+  <script src="js/sutra-reader.js"></script>
+  <script src="js/three-utils.js"></script>
+  <script src="js/sculpt-3d.js"></script>
+  <script src="js/scenes/hub-3d.js"></script>
+  <script src="js/scenes/ban-do-kinh-3d.js"></script>
+  <script src="js/scenes/banh-xe-luan-hoi-3d.js"></script>
+  <script src="js/scenes/realms-lower.js"></script>
+  <script src="js/scenes/realms-human.js"></script>
+  <script src="js/scenes/realms-celestial.js"></script>
+  <script src="js/scenes/coi-the-gioi-3d.js"></script>
+  <script src="js/scenes/choi-de-ngo-3d.js"></script>
+  <script src="js/scenes/canh-buom-3d.js"></script>
+  <script src="js/scenes/cat-vo-thuong-3d.js"></script>
+  <script src="js/scenes/man-hinh-hon-loan-3d.js"></script>
+  <script src="js/scenes/chua-ti-hon-3d.js"></script>
+  <script src="js/scenes/tieu-thua-3d.js"></script>
+  <script src="js/scenes/dai-thua-tri-tue-3d.js"></script>
+  <script src="js/scenes/dai-thua-hanh-nguyen-3d.js"></script>
+  <script src="js/scenes/tieu-thua-mo-rong-1-3d.js"></script>
+  <script src="js/scenes/tieu-thua-mo-rong-2-3d.js"></script>
+  <script src="js/scenes/dai-thua-mo-rong-1-3d.js"></script>
+  <script src="js/scenes/dai-thua-mo-rong-2-3d.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Smart Three.js Loader with Multi-CDN & Local Fallback -->
+ <script>
+    (function loadThreeAndBoot() {
+      var sources = [
+        './vendor/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://unpkg.com/three@0.146.0/build/three.min.js'
+      ];
+      var idx = 0;
+
+      function tryNext() {
+        if (window.THREE) {
+          window.ChamDeNgo.App.init();
+          return;
+        }
+        if (idx >= sources.length) {
+          document.getElementById('loading-status').innerHTML =
+ '<strong style="color:var(--danger)">Chưa tải được thư viện đồ họa.</strong><br>' +
+            'Hãy kiểm tra kết nối mạng (chỉ cần lần đầu để trình duyệt lưu cache), hoặc tải file <code>three.min.js</code> đặt vào thư mục <code>vendor/three.min.js</code> để chạy offline hoàn toàn.';
+          return;
+        }
+        var script = document.createElement('script');
+        script.src = sources[idx++];
+        script.onload = function () {
+          if (window.THREE) window.ChamDeNgo.App.init();
+          else tryNext();
+        };
+        script.onerror = tryNext;
+        document.body.appendChild(script);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', tryNext);
+      } else {
+        tryNext();
+      }
+    })();
+ </script>
+</body>
+</html>
