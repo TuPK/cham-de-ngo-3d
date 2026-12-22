@@ -1,10 +1,16 @@
 services:
-  cham-de-ngo-3d:
+  hocphat-app:
     build:
       context: .
       dockerfile: Dockerfile
-    image: cham-de-ngo-3d:latest
-    container_name: cham-de-ngo-3d
+    image: hocphat-app:latest
+    container_name: hocphat-app-1
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:${APP_PORT:-8088}:80"
+    networks:
+      delegora_default:
+        aliases:
+          - hocphat-app
+
+networks:
+  delegora_default:
+    external: true
