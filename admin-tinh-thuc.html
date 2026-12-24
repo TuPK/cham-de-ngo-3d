@@ -141,11 +141,28 @@
  </div>
 
  <div class="form-group">
- <label for="f-content" style="display:flex;justify-content:space-between;align-items:center">
+ <label for="f-content" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
  <span>Nội dung bài đọc *</span>
  <span id="word-counter" style="font-weight:500;color:var(--ink-soft)">0 từ • ~1 phút đọc</span>
  </label>
- <textarea class="tt-textarea" id="f-content" rows="8" placeholder="Nhập bài đọc ngắn... Ngăn cách mỗi đoạn bằng một dòng trống để người đọc dễ thở và dễ thấm hơn." required></textarea>
+ <div class="admin-fmt-bar" role="toolbar" aria-label="Định dạng văn bản">
+ <button class="admin-fmt-btn admin-fmt-magic" type="button" id="btn-auto-format" title="Tự động tách đoạn thoáng mắt, chuẩn hóa tiêu đề & trích câu đắt giá">✨ Tự chia đoạn đẹp</button>
+ <button class="admin-fmt-btn" type="button" data-fmt="h2" title="Tiêu đề mục (##)">H2</button>
+ <button class="admin-fmt-btn" type="button" data-fmt="bold" title="In đậm (**chữ**)"><strong>B</strong></button>
+ <button class="admin-fmt-btn" type="button" data-fmt="italic" title="In nghiêng (*chữ*)"><em>I</em></button>
+ <button class="admin-fmt-btn" type="button" data-fmt="quote" title="Khối trích dẫn (>)">❝ Trích dẫn</button>
+ <button class="admin-fmt-btn" type="button" data-fmt="ul" title="Danh sách gạch đầu dòng">• Danh sách</button>
+ <button class="admin-fmt-btn" type="button" data-fmt="ol" title="Các bước đánh số">1. Bước</button>
+ <button class="admin-fmt-btn" type="button" data-fmt="hr" title="Đường ngăn cách nhẹ">✦ Ngăn đoạn</button>
+ <button class="admin-fmt-btn admin-fmt-preview-btn" type="button" id="btn-toggle-preview">👁️ Xem trước</button>
+ </div>
+ <textarea class="tt-textarea" id="f-content" rows="10" placeholder="Dán hoặc nhập bài đọc... Có thể dùng ## Tiêu đề mục, **in đậm**, > Trích dẫn, - Danh sách, hoặc bấm '✨ Tự chia đoạn đẹp' sau khi dán." required></textarea>
+ <div class="admin-live-preview" id="admin-live-preview" style="display:none">
+ <div class="admin-preview-head">👁️ Xem trước hiển thị thực tế trên trang Tỉnh Thức</div>
+ <div class="admin-preview-title" id="preview-title"></div>
+ <blockquote class="tt-article-quote" id="preview-quote" style="display:none"></blockquote>
+ <div class="tt-article-prose" id="preview-prose"></div>
+ </div>
  </div>
 
  <div class="form-group">
@@ -240,6 +257,7 @@
 
   <script src="js/tinh-thuc-data.js"></script>
   <script src="js/tinh-thuc-db.js"></script>
+  <script src="js/tinh-thuc-format.js"></script>
   <script src="js/admin-tinh-thuc.js"></script>
 </body>
 </html>

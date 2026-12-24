@@ -1,5 +1,6 @@
 (function (global) {
   var DB = global.ChamDeNgo.TinhThucDB;
+  var Fmt = global.ChamDeNgo.TinhThucFormat;
   var APP_STATE_KEY = 'cham_de_ngo_3d_v2';
   var SESSION_AUTH_KEY = 'cham_de_ngo_admin_unlocked_v1';
   var EXPECTED_PASS = '10111993';
@@ -104,12 +105,133 @@
     document.getElementById('btn-lock').addEventListener('click', lockStudio);
   }
 
-  // ==================== WORD COUNTER ====================
+  // ==================== WORD COUNTER & LIVE PREVIEW ====================
   function updateWordCounter() {
     var text = document.getElementById('f-content').value || '';
     var words = text.trim().split(/\s+/).filter(Boolean).length;
     var mins = Math.max(1, Math.round(words / 180));
     document.getElementById('word-counter').textContent = words + ' từ • ~' + mins + ' phút đọc';
+    renderLivePreview();
+  }
+
+  function renderLivePreview() {
+    var box = document.getElementById('admin-live-preview');
+    if (!box || box.style.display === 'none' || !Fmt) return;
+    var titleVal = (document.getElementById('f-title').value || '').trim();
+    var quoteVal = (document.getElementById('f-quote').value || '').trim();
+    var contentVal = (document.getElementById('f-content').value || '').trim();
+    var mockPost = { title: titleVal, quote: quoteVal, content: contentVal };
+
+    var titleEl = document.getElementById('preview-title');
+    var quoteEl = document.getElementById('preview-quote');
+    var proseEl = document.getElementById('preview-prose');
+
+    titleEl.textContent = titleVal ? Fmt.formatTitle(titleVal) : 'Tiêu đề bài viết sẽ hiển thị ở đây';
+    var dispQuote = Fmt.getDisplayQuote(mockPost);
+    if (dispQuote) {
+      quoteEl.style.display = 'block';
+      quoteEl.textContent = '“' + dispQuote + '”';
+    } else {
+      quoteEl.style.display = 'none';
+    }
+    proseEl.innerHTML = contentVal
+      ? Fmt.renderProseHtml(contentVal)
+      : '<p style="color:var(--ink-soft)">Nội dung bài đọc sẽ tự động chia đoạn thoáng mắt tại đây...</p>';
+  }
+
+  function applyEditorFormat(action) {
+    var ta = document.getElementById('f-content');
+    if (!ta) return;
+    var start = ta.selectionStart || 0;
+    var end = ta.selectionEnd || 0;
+    var val = ta.value;
+    var sel = val.slice(start, end);
+    var replacement = '';
+    var cursorOffset = 0;
+
+    if (action === 'bold') {
+      replacement = '**' + (sel || 'từ khóa nổi bật') + '**';
+      cursorOffset = sel ? replacement.length : 2;
+    } else if (action === 'italic') {
+      replacement = '*' + (sel || 'câu nhấn nhẹ') + '*';
+      cursorOffset = sel ? replacement.length : 1;
+    } else if (action === 'h2') {
+      var prefixH = (start > 0 && val[start - 1] !== '\n') ? '\n\n' : '';
+      replacement = prefixH + '## ' + (sel || 'Tiêu đề mục nhỏ') + '\n';
+      cursorOffset = replacement.length;
+    } else if (action === 'quote') {
+      var prefixQ = (start > 0 && val[start - 1] !== '\n') ? '\n\n' : '';
+      var qBody = sel ? sel.split('\n').map(function (l) { return '> ' + l; }).join('\n') : '> Câu chiêm nghiệm đắt giá...';
+      replacement = prefixQ + qBody + '\n\n';
+      cursorOffset = replacement.length;
+    } else if (action === 'ul') {
+      var prefixU = (start > 0 && val[start - 1] !== '\n') ? '\n\n' : '';
+      var uBody = sel ? sel.split('\n').map(function (l) { return '- ' + l.replace(/^[-*•]\s*/, ''); }).join('\n') : '- Điểm thực tập thứ nhất\n- Điểm thực tập thứ hai';
+      replacement = prefixU + uBody + '\n\n';
+      cursorOffset = replacement.length;
+    } else if (action === 'ol') {
+      var prefixO = (start > 0 && val[start - 1] !== '\n') ? '\n\n' : '';
+      var oBody = sel ? sel.split('\n').map(function (l, idx) { return (idx + 1) + '. ' + l.replace(/^\d+[.)]\s*/, ''); }).join('\n') : '1. Bước thứ nhất\n2. Bước thứ hai';
+      replacement = prefixO + oBody + '\n\n';
+      cursorOffset = replacement.length;
+    } else if (action === 'hr') {
+      replacement = '\n\n---\n\n';
+      cursorOffset = replacement.length;
+    } else {
+      return;
+    }
+
+    ta.value = val.slice(0, start) + replacement + val.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + cursorOffset, start + cursorOffset);
+    updateWordCounter();
+  }
+
+  function bindFormattingToolbar() {
+    var autoBtn = document.getElementById('btn-auto-format');
+    if (autoBtn && Fmt) {
+      autoBtn.addEventListener('click', function () {
+        var titleEl = document.getElementById('f-title');
+        var quoteEl = document.getElementById('f-quote');
+        var contentEl = document.getElementById('f-content');
+
+        if (titleEl && titleEl.value.trim()) {
+          titleEl.value = Fmt.formatTitle(titleEl.value);
+        }
+        if (contentEl && contentEl.value.trim()) {
+          contentEl.value = Fmt.autoFormatEditorText(contentEl.value);
+        }
+        if (quoteEl && !quoteEl.value.trim() && contentEl && contentEl.value.trim()) {
+          var suggested = Fmt.getDisplayQuote({ content: contentEl.value });
+          if (suggested) quoteEl.value = suggested;
+        }
+        updateWordCounter();
+        toast('✨ Đã tự động chia đoạn thoáng mắt & làm đẹp bài viết!');
+      });
+    }
+
+    document.querySelectorAll('[data-fmt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyEditorFormat(btn.getAttribute('data-fmt'));
+      });
+    });
+
+    var previewBtn = document.getElementById('btn-toggle-preview');
+    var previewBox = document.getElementById('admin-live-preview');
+    if (previewBtn && previewBox) {
+      previewBtn.addEventListener('click', function () {
+        var isHidden = previewBox.style.display === 'none';
+        previewBox.style.display = isHidden ? 'block' : 'none';
+        previewBtn.classList.toggle('active', isHidden);
+        previewBtn.textContent = isHidden ? '🙈 Ẩn xem trước' : '👁️ Xem trước';
+        if (isHidden) renderLivePreview();
+      });
+    }
+
+    ['f-title', 'f-quote'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderLivePreview);
+    });
   }
 
   // ==================== AUDIO HANDLING (UPLOAD / URL / RECORD) ====================
@@ -501,6 +623,7 @@
     document.getElementById('admin-search').addEventListener('input', renderPostList);
     document.getElementById('admin-filter').addEventListener('change', renderPostList);
 
+    bindFormattingToolbar();
     bindAudioControls();
     bindExportImport();
     bindAuth();

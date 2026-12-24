@@ -12,6 +12,29 @@
   padding: 12px;
 }
 
+/* Chế độ tiết kiệm hiệu năng khi đọc kinh: tắt toàn bộ 3D, HUD & hiệu ứng làm mờ GPU */
+body.sutra-reading-mode #webgl-stage,
+body.sutra-reading-mode #hud-layer,
+body.sutra-reading-mode #hover-label,
+body.sutra-reading-mode #sutra-context-pill-wrap,
+body.sutra-reading-mode .chaos-trap {
+  display: none !important;
+}
+
+body.sutra-reading-mode .sr-overlay {
+  background: var(--bg, #F5ECDC);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-theme="dark"] body.sutra-reading-mode .sr-overlay {
+  background: var(--bg, #17141A);
+}
+
+body.sutra-reading-mode .sr-modal {
+  box-shadow: var(--chibi-shadow-xs, 0 2px 0 #3D2922) !important;
+}
+
 .sr-modal {
   width: min(1500px, 96vw);
   height: 94vh;
@@ -601,9 +624,11 @@
   bottom: 14px;
   z-index: 60;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  max-width: calc(100vw - 28px);
+  max-width: calc((100vw - 320px) / var(--ui-scale, 0.8));
   transform: scale(var(--ui-scale, 0.8));
   transform-origin: bottom left;
 }
@@ -612,6 +637,36 @@
   padding: 7px 13px !important;
   backdrop-filter: blur(10px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+}
+
+/* Đẩy thẻ Khoảnh khắc ngộ ra & cụm nút đáy lên trên thanh nút Giảng giải để không bao giờ bị che */
+#scene-hud .bottom-bar {
+  margin-bottom: var(--sr-context-offset, 0px);
+}
+#scene-hud .tea-hold-dock {
+  margin-bottom: calc(14px + var(--sr-context-offset, 0px));
+}
+
+@media (max-width: 960px) {
+  .sr-context-wrap {
+    left: 12px;
+    bottom: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: calc((100vw - 24px) / var(--ui-scale, 0.8));
+    padding-bottom: 2px;
+  }
+  .sr-context-wrap::-webkit-scrollbar {
+    display: none;
+  }
+  .sr-context-pill {
+    flex: 0 0 auto;
+  }
+  #scene-hud .side-panel {
+    bottom: calc(12px + var(--sr-context-offset, 0px));
+  }
 }
 
 /* Mobile Responsive */

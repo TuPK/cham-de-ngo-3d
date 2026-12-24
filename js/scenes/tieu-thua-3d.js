@@ -6,12 +6,12 @@
     var slot = document.getElementById(slotId);
     if (!slot || !card) return;
     slot.innerHTML =
- '<div class="dharma-toast-card hud-interactive">' +
- '<div class="dharma-label">✨ Khoảnh khắc ngộ ra' + (isNew ? ' • Đã mở khóa thẻ kinh!' : '') + '</div>' +
- '<div class="dharma-quote">“' + card.quote + '”</div>' +
- '<div class="dharma-source">— ' + card.source + '</div>' +
- '<div class="dharma-explain">' + card.explain + '</div>' +
- '</div>';
+      '<div class="dharma-toast-card hud-interactive">' +
+        '<div class="dharma-label">✨ Khoảnh khắc ngộ ra' + (isNew ? ' • Đã mở khóa thẻ kinh!' : '') + '</div>' +
+        '<div class="dharma-quote">“' + card.quote + '”</div>' +
+        '<div class="dharma-source">— ' + card.source + '</div>' +
+        '<div class="dharma-explain">' + card.explain + '</div>' +
+      '</div>';
   }
 
   /* =========================================================================
@@ -26,25 +26,25 @@
     var wheelSpins = 0;
     var unlocked = false;
     var eightPath = [
- 'Chánh Kiến (Hiểu đúng)', 'Chánh Tư Duy (Nghĩ lành)', 'Chánh Ngữ (Nói chân thật)', 'Chánh Nghiệp (Làm tử tế)',
- 'Chánh Mạng (Sống lương thiện)', 'Chánh Tinh Tấn (Nỗ lực đúng)', 'Chánh Niệm (Tỉnh thức)', 'Chánh Định (Tâm vững chãi)'
+      'Chánh Kiến (Hiểu đúng)', 'Chánh Tư Duy (Nghĩ lành)', 'Chánh Ngữ (Nói chân thật)', 'Chánh Nghiệp (Làm tử tế)',
+      'Chánh Mạng (Sống lương thiện)', 'Chánh Tinh Tấn (Nỗ lực đúng)', 'Chánh Niệm (Tỉnh thức)', 'Chánh Định (Tâm vững chãi)'
     ];
 
     hudEl.innerHTML =
- '<div class="scene-top-row">' +
- '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
- '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
- '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
- '</div>' +
- '</div>' +
- '<div class="side-panel glass-card hud-interactive">' +
- '<h3 style="font-family:var(--font-serif);font-size:1.25rem">06. Chuyển Pháp Luân & Trung Đạo</h3>' +
- '<p style="font-size:0.83rem;color:var(--ink-muted)">Đức Phật từng ví tâm người như dây đàn: quá căng thì đứt, quá chùng thì không vang. Hãy chỉnh cả 3 dây về vùng <strong>Trung Đạo (45–60%)</strong>:</p>' +
- '<div id="cpl-sliders" style="display:flex;flex-direction:column;gap:8px"></div>' +
- '<div id="cpl-status" class="slider-box" style="font-size:0.83rem">Chỉnh 3 dây đàn vào vùng cân bằng để khai mở Bánh Xe 8 Nan (Bát Chánh Đạo).</div>' +
- '<button class="btn btn-primary" id="btn-spin-wheel" style="display:none">☸️ Xoay Bánh Xe Bát Chánh Đạo</button>' +
- '</div>' +
- '<div class="bottom-bar"><div id="cpl-reveal"></div></div>';
+      '<div class="scene-top-row">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
+          '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="side-panel glass-card hud-interactive">' +
+        '<h3 style="font-family:var(--font-serif);font-size:1.15rem">06. Chuyển Pháp Luân & Trung Đạo</h3>' +
+        '<p style="font-size:0.82rem;color:var(--ink-muted)">Chỉnh cả 3 dây đàn về vùng <strong>Trung Đạo (45–60%)</strong> rồi chạm trực tiếp vào <strong>Bánh Xe Vàng 3D</strong> để xoay Bát Chánh Đạo:</p>' +
+        '<div id="cpl-sliders" style="display:flex;flex-direction:column;gap:8px"></div>' +
+        '<div id="cpl-status" class="slider-box" style="font-size:0.82rem">Chỉnh 3 dây đàn vào vùng cân bằng để khai mở Bánh Xe 8 Nan.</div>' +
+        '<button class="btn btn-primary" id="btn-spin-wheel" style="display:none">☸️ Xoay Bánh Xe Bát Chánh Đạo</button>' +
+      '</div>' +
+      '<div class="bottom-bar"><div id="cpl-reveal"></div></div>';
 
     document.getElementById('btn-back-hub').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('hub'); });
     document.getElementById('btn-to-map').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('ban-do-kinh'); });
@@ -53,18 +53,16 @@
     var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 150);
     var isDark = ns.State.get().theme === 'dark';
     var lights = ns.Three.createZenLighting(scene, isDark);
-    var orbit = ns.Three.createOrbit(camera, { theta: 0.28, phi: 1.12, radius: 10.5, target: [0, 1.9, 0] });
+    var orbit = ns.Three.createOrbit(camera, { theta: 0.28, phi: 1.08, radius: 11.2, target: [0, 1.9, 0] });
 
-    // Textured Carved Stone Pedestal + Lotus Rim
     var base = new THREE.Mesh(
       new THREE.CylinderGeometry(3.4, 4.0, 0.55, 48),
       new THREE.MeshStandardMaterial({ color: 0xD2C2AC, map: ns.Three.getStoneTexture(), roughness: 0.8 })
- );
+    );
     base.position.y = -0.25;
     base.receiveShadow = true;
     scene.add(base);
 
-    // Ornate 8-spoked Golden Dharmachakra Wheel (High-segment smooth geometry)
     var wheelGroup = new THREE.Group();
     wheelGroup.position.set(0, 2.45, -1.0);
     var goldMat = new THREE.MeshStandardMaterial({ color: 0xE6B954, metalness: 0.68, roughness: 0.24, emissive: 0x6B480A, emissiveIntensity: 0.18 });
@@ -86,7 +84,6 @@
     }
     scene.add(wheelGroup);
 
-    // Sculpted Rosewood Lute Frame & 3 Luminous Strings
     var woodMat = new THREE.MeshStandardMaterial({ color: 0x6E472B, roughness: 0.42, metalness: 0.08 });
     var topBridge = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.2, 0.32), woodMat);
     topBridge.position.set(0, 3.65, 1.7);
@@ -99,16 +96,18 @@
     scene.add(topBridge, botBridge, sideL, sideR);
 
     var stringMeshes = [];
+    var pegMeshes = [];
     for (var s = 0; s < 3; s++) {
       var sx = (s - 1) * 1.15;
       var peg = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), goldMat);
       peg.position.set(sx, 3.82, 1.7);
       scene.add(peg);
+      pegMeshes.push(peg);
 
       var sMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(0.036, 0.036, 3.45, 14),
         new THREE.MeshStandardMaterial({ color: 0xD9534F, emissive: 0x5A1A18, emissiveIntensity: 0.35, metalness: 0.4, roughness: 0.25 })
- );
+      );
       sMesh.position.set(sx, 1.9, 1.7);
       scene.add(sMesh);
       stringMeshes.push(sMesh);
@@ -120,76 +119,7 @@
     function isBalanced(v) { return v >= 45 && v <= 60; }
     function allBalanced() { return strings.every(function (st) { return isBalanced(st.val); }); }
 
-    var slidersHost = document.getElementById('cpl-sliders');
-    strings.forEach(function (st) {
-      var box = document.createElement('div');
-      box.className = 'slider-box';
-      box.innerHTML =
- '<label><span>' + st.name + '</span><span id="lbl-' + st.id + '"></span></label>' +
- '<input type="range" id="rng-' + st.id + '" min="5" max="95" value="' + st.val + '" />';
-      slidersHost.appendChild(box);
-
-      document.getElementById('rng-' + st.id).addEventListener('input', function (e) {
-        st.val = parseInt(e.target.value, 10);
-        if (isBalanced(st.val)) ns.Audio.chime();
-        else ns.Audio.wood();
-        updateState();
-      });
-    });
-
     var wheelVel = 0.25;
-    function updateState() {
-      strings.forEach(function (st, idx) {
-        var lbl = document.getElementById('lbl-' + st.id);
-        var m = stringMeshes[idx];
-        if (st.val < 45) {
-          lbl.textContent = 'Quá chùng (' + st.val + '%)';
-          lbl.style.color = 'var(--ink-soft)';
-          m.material.color.setHex(0x8A98A8);
-          m.material.emissive.setHex(0x222A33);
-        } else if (st.val > 60) {
-          lbl.textContent = 'Quá căng! (' + st.val + '%)';
-          lbl.style.color = 'var(--danger)';
-          m.material.color.setHex(0xD94E4A);
-          m.material.emissive.setHex(0x6E1815);
-        } else {
-          lbl.textContent = '✓ Trung Đạo (' + st.val + '%)';
-          lbl.style.color = 'var(--sage)';
-          m.material.color.setHex(0x68C996);
-          m.material.emissive.setHex(0x1E7A4B);
-        }
-      });
-
-      var ready = allBalanced();
-      var spinBtn = document.getElementById('btn-spin-wheel');
-      var statusEl = document.getElementById('cpl-status');
-      if (ready) {
-        goldMat.emissiveIntensity = 0.6;
-        wheelHalo.material.opacity = 0.65;
-        spinBtn.style.display = 'inline-flex';
-        statusEl.innerHTML = '<strong style="color:var(--sage)">✨ Cả 3 dây đã hài hòa Trung Đạo!</strong> Hãy bấm nút dưới để xoay Bánh Xe Bát Chánh Đạo.';
-      } else {
-        goldMat.emissiveIntensity = 0.18;
-        wheelHalo.material.opacity = 0.28;
-        spinBtn.style.display = 'none';
-      }
-    }
-
-    document.getElementById('btn-spin-wheel').addEventListener('click', function () {
-      wheelVel = 4.2;
-      wheelSpins++;
-      ns.Audio.bell(288 + (wheelSpins % 4) * 32, 3.0);
-      var pathItem = eightPath[(wheelSpins - 1) % eightPath.length];
-      document.getElementById('cpl-status').innerHTML = '<strong>☸️ ' + pathItem + '</strong> — Bánh xe Pháp đang xoay đều êm ái (' + Math.min(wheelSpins, 2) + '/2 vòng).';
-      if (!unlocked && wheelSpins >= 2) {
-        unlocked = true;
-        var isNew = ns.State.unlockCard('chuyen-phap-luan');
-        renderCardReveal('cpl-reveal', 'chuyen-phap-luan', isNew);
-      }
-    });
-
-    updateState();
-
     ns.Three.setActiveController({
       scene: scene, camera: camera, orbit: orbit,
       onThemeChange: function (dark) { ns.Three.applyTheme(scene, lights, dark); },
@@ -205,10 +135,116 @@
         ns.Three.animateAmbientParticles(fireflies, dt, elapsed);
       }
     });
+
+    var stringPins = pegMeshes.map(function (peg, idx) {
+      return ns.SpatialUI.addPin({
+        anchor: peg,
+        offset: [0, 0.35 + (idx === 1 ? 0.35 : 0), 0],
+        side: 'top',
+        state: 'info',
+        shortTitle: 'Dây ' + (idx + 1)
+      });
+    });
+
+    function spinWheel() {
+      if (!allBalanced()) return;
+      wheelVel = 4.2;
+      wheelSpins++;
+      ns.Audio.bell(288 + (wheelSpins % 4) * 32, 3.0);
+      var pathItem = eightPath[(wheelSpins - 1) % eightPath.length];
+      document.getElementById('cpl-status').innerHTML = '<strong>☸️ ' + pathItem + '</strong> — Bánh xe Pháp đang xoay đều êm ái (' + Math.min(wheelSpins, 2) + '/2 vòng).';
+      ns.SpatialUI.showFeedback('☸️ <strong>' + pathItem + '</strong> — Vòng ' + wheelSpins, 3400);
+      if (!unlocked && wheelSpins >= 2) {
+        unlocked = true;
+        var isNew = ns.State.unlockCard('chuyen-phap-luan');
+        renderCardReveal('cpl-reveal', 'chuyen-phap-luan', isNew);
+      }
+    }
+
+    var wheelPin = ns.SpatialUI.addPin({
+      anchor: wheelGroup,
+      offset: [2.1, 0.8, 0],
+      side: 'right',
+      state: 'active',
+      badge: 'Bát Chánh Đạo',
+      title: 'Bánh Xe Pháp đã sẵn sàng!',
+      desc: 'Cả 3 dây đàn đều đã hài hòa Trung Đạo. Chạm trực tiếp vào Bánh Xe 3D hoặc bấm nút để chuyển Pháp luân.',
+      actionLabel: '☸️ Xoay Bánh Xe Bát Chánh Đạo',
+      hint: 'Chạm trực tiếp vào Bánh Xe vàng 3D',
+      onAction: spinWheel,
+      visible: false
+    });
+
+    ns.SpatialUI.bindMeshInteractions(camera, orbit, function () {
+      if (!allBalanced()) return [];
+      return [{ mesh: wheelGroup, onClick: spinWheel }];
+    });
+
+    var slidersHost = document.getElementById('cpl-sliders');
+    strings.forEach(function (st) {
+      var box = document.createElement('div');
+      box.className = 'slider-box';
+      box.innerHTML =
+        '<label><span>' + st.name + '</span><span id="lbl-' + st.id + '"></span></label>' +
+        '<input type="range" id="rng-' + st.id + '" min="5" max="95" value="' + st.val + '" />';
+      slidersHost.appendChild(box);
+
+      document.getElementById('rng-' + st.id).addEventListener('input', function (e) {
+        st.val = parseInt(e.target.value, 10);
+        if (isBalanced(st.val)) ns.Audio.chime();
+        else ns.Audio.wood();
+        updateState();
+      });
+    });
+
+    function updateState() {
+      strings.forEach(function (st, idx) {
+        var lbl = document.getElementById('lbl-' + st.id);
+        var m = stringMeshes[idx];
+        if (st.val < 45) {
+          lbl.textContent = 'Quá chùng (' + st.val + '%)';
+          lbl.style.color = 'var(--ink-soft)';
+          m.material.color.setHex(0x8A98A8);
+          m.material.emissive.setHex(0x222A33);
+          ns.SpatialUI.updatePin(stringPins[idx], { state: 'info', shortTitle: 'Dây ' + (idx + 1) + ': Chùng' });
+        } else if (st.val > 60) {
+          lbl.textContent = 'Quá căng! (' + st.val + '%)';
+          lbl.style.color = 'var(--danger)';
+          m.material.color.setHex(0xD94E4A);
+          m.material.emissive.setHex(0x6E1815);
+          ns.SpatialUI.updatePin(stringPins[idx], { state: 'info', shortTitle: 'Dây ' + (idx + 1) + ': Căng!' });
+        } else {
+          lbl.textContent = '✓ Trung Đạo (' + st.val + '%)';
+          lbl.style.color = 'var(--sage)';
+          m.material.color.setHex(0x68C996);
+          m.material.emissive.setHex(0x1E7A4B);
+          ns.SpatialUI.updatePin(stringPins[idx], { state: 'done', shortTitle: 'Dây ' + (idx + 1) + ': Trung Đạo' });
+        }
+      });
+
+      var ready = allBalanced();
+      var spinBtn = document.getElementById('btn-spin-wheel');
+      var statusEl = document.getElementById('cpl-status');
+      ns.SpatialUI.updatePin(wheelPin, { visible: ready });
+      if (ready) {
+        goldMat.emissiveIntensity = 0.6;
+        wheelHalo.material.opacity = 0.65;
+        spinBtn.style.display = 'inline-flex';
+        statusEl.innerHTML = '<strong style="color:var(--sage)">✨ Cả 3 dây đã hài hòa Trung Đạo!</strong> Hãy chạm Bánh Xe 3D hoặc bấm nút dưới.';
+      } else {
+        goldMat.emissiveIntensity = 0.18;
+        wheelHalo.material.opacity = 0.28;
+        spinBtn.style.display = 'none';
+      }
+    }
+
+    document.getElementById('btn-spin-wheel').addEventListener('click', spinWheel);
+    updateState();
   }
 
   /* =========================================================================
      07. CHIẾC CÂN KALAMA (Tăng Chi Bộ AN 3.65)
+     ★ FULL 3D INTERACTIVE SCALE — CLICK LEFT OR RIGHT PAN DIRECTLY ★
      ========================================================================= */
   function mountCanKalama(hudEl) {
     var cases = ns.Data.kalamaCases;
@@ -217,35 +253,35 @@
     var targetTilt = 0;
     var currentTilt = 0;
 
+    hudEl.dataset.spatialMode = 'full';
     hudEl.innerHTML =
- '<div class="scene-top-row">' +
- '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
- '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
- '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
- '</div>' +
- '</div>' +
- '<div class="side-panel glass-card hud-interactive">' +
- '<h3 style="font-family:var(--font-serif);font-size:1.25rem">07. Chiếc Cân Kalama</h3>' +
- '<p style="font-size:0.83rem;color:var(--ink-muted)">Giữa muôn ngàn tin đồn, số đông và uy quyền — hãy đặt từng luồng tin lên <strong>Chiếc Cân Trí Tuệ</strong> để tự kiểm chứng.</p>' +
- '<div id="kalama-box" class="slider-box"></div>' +
- '<div id="kalama-fb" style="font-size:0.83rem;color:var(--ink-muted)"></div>' +
- '</div>' +
- '<div class="bottom-bar"><div id="kalama-reveal"></div></div>';
+      '<div class="scene-top-row">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
+          '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bottom-bar"><div id="kalama-reveal"></div></div>';
 
     document.getElementById('btn-back-hub').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('hub'); });
     document.getElementById('btn-to-map').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('ban-do-kinh'); });
+
+    ns.SpatialUI.renderStageHeader(hudEl, {
+      title: '07. Chiếc Cân Kalama (AN 3.65)',
+      subtitle: 'Đọc lời đồn trên đỉnh cân rồi chạm trực tiếp Đĩa Cân Trái hoặc Đĩa Cân Phải 3D để kiểm chứng!',
+      progressText: 'Tình huống: 1/' + cases.length
+    });
 
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 130);
     var isDark = ns.State.get().theme === 'dark';
     var lights = ns.Three.createZenLighting(scene, isDark);
-    var orbit = ns.Three.createOrbit(camera, { theta: 0.2, phi: 1.15, radius: 10.2, target: [0, 1.85, 0] });
+    var orbit = ns.Three.createOrbit(camera, { theta: 0.12, phi: 1.12, radius: 11.4, target: [0, 2.0, 0] });
 
-    // Marble Base
     var marble = new THREE.Mesh(
       new THREE.CylinderGeometry(2.8, 3.2, 0.35, 48),
       new THREE.MeshStandardMaterial({ color: 0xDDD0BE, map: ns.Three.getStoneTexture(), roughness: 0.6 })
- );
+    );
     marble.position.y = -0.15;
     marble.receiveShadow = true;
     scene.add(marble);
@@ -269,14 +305,13 @@
       var panG = new THREE.Group();
       panG.position.set(xPos, -1.35, 0);
       var dish = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.02, 0.65, 0.2, 36),
+        new THREE.CylinderGeometry(1.06, 0.68, 0.22, 36),
         new THREE.MeshStandardMaterial({ color: panColor, metalness: 0.55, roughness: 0.28 })
- );
-      var rim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.035, 12, 36), brassMat);
+      );
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.038, 12, 36), brassMat);
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.1;
       panG.add(dish, rim);
 
-      // 3 delicate suspension cords
       for (var c = 0; c < 3; c++) {
         var ca = (c / 3) * Math.PI * 2;
         var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.48, 8), brassMat);
@@ -306,58 +341,12 @@
           roughness: 0.18,
           metalness: 0.25
         })
- );
+      );
       var pan = isRight ? rightPan : leftPan;
       var cnt = pan.children.length - 5;
       orb.position.set(((cnt % 3) - 1) * 0.36, 0.26 + Math.floor(cnt / 3) * 0.35, ((cnt % 2) - 0.5) * 0.28);
       pan.add(orb);
     }
-
-    function renderCase() {
-      var box = document.getElementById('kalama-box');
-      if (idx >= cases.length) {
-        targetTilt = 0;
-        ns.Audio.bell(264, 3.8);
-        var isNew = ns.State.unlockCard('kinh-kalama');
-        renderCardReveal('kalama-reveal', 'kinh-kalama', isNew);
-        box.innerHTML =
- '<div style="font-weight:700;color:var(--sage);margin-bottom:6px">⚖️ Bạn đã kiểm chứng xong ' + cases.length + ' tình huống (' + wiseCount + '/' + cases.length + ' sáng suốt)!</div>' +
- '<p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px">Chiếc cân Kalama đã về thế quân bình — không tin mù quáng, cũng không bác bỏ cực đoan.</p>' +
- '<button class="btn btn-secondary" id="btn-kalama-retry">Thử lại</button>';
-        document.getElementById('btn-kalama-retry').addEventListener('click', function () { mountCanKalama(hudEl); });
-        return;
-      }
-      var c = cases[idx];
-      var isPositiveCase = (idx === 3);
-      box.innerHTML =
- '<div style="font-size:0.72rem;font-weight:700;color:var(--accent);margin-bottom:4px">' + c.tag + ' • Câu ' + (idx + 1) + '/' + cases.length + '</div>' +
- '<div style="font-family:var(--font-serif);font-size:1.02rem;margin-bottom:12px">' + c.claim + '</div>' +
- '<div style="display:flex;flex-direction:column;gap:7px">' +
- '<button class="btn btn-sage" id="btn-k-verify">🔍 ' + (isPositiveCase ? 'Thử nghiệm thấy an lạc → Đón nhận' : 'Tự kiểm chứng: thiếu căn cứ / gây hại → Chưa vội tin') + '</button>' +
- '<button class="btn btn-secondary" id="btn-k-blind">💨 ' + (isPositiveCase ? 'Bác bỏ ngay không thèm thử' : 'Tin ngay vì nghe số đông / uy quyền nói') + '</button>' +
- '</div>';
-
-      document.getElementById('btn-k-verify').addEventListener('click', function () {
-        ns.Audio.chime();
-        wiseCount++;
-        targetTilt = -0.22;
-        addOrbToPan(true);
-        document.getElementById('kalama-fb').innerHTML = '<strong style="color:var(--sage)">✓ Sáng suốt:</strong> ' + c.wiseFeedback;
-        idx++;
-        renderCase();
-      });
-
-      document.getElementById('btn-k-blind').addEventListener('click', function () {
-        ns.Audio.wood();
-        targetTilt = 0.28;
-        addOrbToPan(false);
-        document.getElementById('kalama-fb').innerHTML = '<strong style="color:var(--accent)">⚠ Lưu ý:</strong> ' + c.blindFeedback;
-        idx++;
-        renderCase();
-      });
-    }
-
-    renderCase();
 
     ns.Three.setActiveController({
       scene: scene, camera: camera, orbit: orbit,
@@ -370,6 +359,106 @@
         ns.Three.animateAmbientParticles(fireflies, dt, elapsed);
       }
     });
+
+    var claimPin = null;
+    var leftPin = null;
+    var rightPin = null;
+
+    function chooseWise() {
+      if (idx >= cases.length) return;
+      var c = cases[idx];
+      ns.Audio.chime();
+      wiseCount++;
+      targetTilt = -0.22;
+      addOrbToPan(true);
+      ns.SpatialUI.showFeedback('<strong style="color:var(--sage)">✓ Sáng suốt:</strong> ' + c.wiseFeedback, 5000);
+      idx++;
+      syncCase();
+    }
+
+    function chooseBlind() {
+      if (idx >= cases.length) return;
+      var c = cases[idx];
+      ns.Audio.wood();
+      targetTilt = 0.28;
+      addOrbToPan(false);
+      ns.SpatialUI.showFeedback('<strong style="color:var(--accent)">⚠ Lưu ý:</strong> ' + c.blindFeedback, 5000);
+      idx++;
+      syncCase();
+    }
+
+    function syncCase() {
+      if (idx >= cases.length) {
+        targetTilt = 0;
+        ns.SpatialUI.setStageProgress('Hoàn thành: ' + wiseCount + '/' + cases.length + ' sáng suốt', true);
+        ns.SpatialUI.updatePin(claimPin, {
+          state: 'done',
+          badge: 'Quân Bình Trí Tuệ',
+          shortTitle: '⚖️ Cân Kalama Quân Bình (' + wiseCount + '/' + cases.length + ')',
+          title: 'Kiểm chứng hoàn tất!',
+          desc: 'Chiếc cân Kalama đã về thế quân bình — không tin mù quáng, cũng không bác bỏ cực đoan.'
+        });
+        ns.SpatialUI.updatePin(leftPin, { visible: false });
+        ns.SpatialUI.updatePin(rightPin, { visible: false });
+        ns.Audio.bell(264, 3.8);
+        var isNew = ns.State.unlockCard('kinh-kalama');
+        renderCardReveal('kalama-reveal', 'kinh-kalama', isNew);
+        ns.SpatialUI.showCompletePill(hudEl, '⚖️ Đạt ' + wiseCount + '/' + cases.length + ' lựa chọn sáng suốt!', 'Thử lại', function () {
+          mountCanKalama(hudEl);
+        });
+        return;
+      }
+
+      var c = cases[idx];
+      var isPositiveCase = (idx === 3);
+      ns.SpatialUI.setStageProgress('Tình huống: ' + (idx + 1) + '/' + cases.length, false);
+
+      var claimCfg = {
+        anchor: finialTop,
+        offset: [0, 0.45, 0],
+        side: 'top',
+        state: 'active',
+        badge: c.tag + ' • Câu ' + (idx + 1) + '/' + cases.length,
+        title: c.claim,
+        desc: 'Chọn đặt lên <strong>Đĩa Phải</strong> (Tự kiểm chứng) hay <strong>Đĩa Trái</strong> (Vội tin / Vội bác) bằng cách chạm trực tiếp vào đĩa cân 3D!'
+      };
+      if (!claimPin) claimPin = ns.SpatialUI.addPin(claimCfg);
+      else ns.SpatialUI.updatePin(claimPin, claimCfg);
+
+      var leftCfg = {
+        anchor: leftPan,
+        offset: [-0.95, 0.1, 0],
+        side: 'left',
+        state: 'info',
+        shortTitle: '💨 ' + (isPositiveCase ? 'Bác bỏ vội' : 'Tin ngay theo số đông'),
+        onAction: chooseBlind,
+        visible: true
+      };
+      if (!leftPin) leftPin = ns.SpatialUI.addPin(leftCfg);
+      else ns.SpatialUI.updatePin(leftPin, leftCfg);
+
+      var rightCfg = {
+        anchor: rightPan,
+        offset: [0.95, 0.1, 0],
+        side: 'right',
+        state: 'done',
+        shortTitle: '🔍 ' + (isPositiveCase ? 'Thử nghiệm → Đón nhận' : 'Tự kiểm chứng → Chưa vội tin'),
+        onAction: chooseWise,
+        visible: true
+      };
+      if (!rightPin) rightPin = ns.SpatialUI.addPin(rightCfg);
+      else ns.SpatialUI.updatePin(rightPin, rightCfg);
+    }
+
+    ns.SpatialUI.bindMeshInteractions(camera, orbit, function () {
+      if (idx >= cases.length) return [];
+      return [
+        { mesh: leftPan, onClick: chooseBlind },
+        { mesh: rightPan, onClick: chooseWise }
+      ];
+    });
+
+    syncCase();
   }
 
   /* =========================================================================
@@ -379,29 +468,30 @@
     var ringsData = ns.Data.compassionRings;
     var activeStep = 0;
 
+    hudEl.dataset.spatialMode = 'full';
     hudEl.innerHTML =
- '<div class="scene-top-row">' +
- '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
- '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
- '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
- '</div>' +
- '</div>' +
- '<div class="side-panel glass-card hud-interactive">' +
- '<h3 style="font-family:var(--font-serif);font-size:1.25rem">08. Vòng Sóng Từ Bi</h3>' +
- '<p style="font-size:0.83rem;color:var(--ink-muted)">Mặt hồ đang có những khối đá gai góc của căng thẳng và ác cảm. Hãy gửi từng đợt sóng Từ Bi từ tâm mình lan dần ra 4 vòng tròn:</p>' +
- '<div id="metta-card" class="slider-box"></div>' +
- '<div id="metta-progress" style="font-size:0.8rem;color:var(--ink-muted)">Tiến độ lan tỏa: 0/4 vòng</div>' +
- '</div>' +
- '<div class="bottom-bar"><div id="metta-reveal"></div></div>';
+      '<div class="scene-top-row">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<button class="hud-btn hud-interactive" id="btn-back-hub">← Sảnh Thiền</button>' +
+          '<button class="hud-btn hud-interactive" id="btn-to-map">🌌 Vũ Trụ Kinh</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bottom-bar"><div id="metta-reveal"></div></div>';
 
     document.getElementById('btn-back-hub').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('hub'); });
     document.getElementById('btn-to-map').addEventListener('click', function () { ns.Audio.wood(); ns.App.navigate('ban-do-kinh'); });
+
+    ns.SpatialUI.renderStageHeader(hudEl, {
+      title: '08. Vòng Sóng Từ Bi (Metta Sutta)',
+      subtitle: 'Chạm trực tiếp Ngọn Đèn Tâm ở giữa hồ (hoặc thẻ lời chúc trên mặt nước) để hóa đá gai thành hoa sen',
+      progressText: 'Lan tỏa: 0/4 vòng'
+    });
 
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 140);
     var isDark = ns.State.get().theme === 'dark';
     var lights = ns.Three.createZenLighting(scene, isDark);
-    var orbit = ns.Three.createOrbit(camera, { theta: 0.4, phi: 0.96, radius: 13.5, target: [0, 0.5, 0], autoRotate: true, autoRotateSpeed: 0.09 });
+    var orbit = ns.Three.createOrbit(camera, { theta: 0.4, phi: 0.94, radius: 14.0, target: [0, 0.5, 0], autoRotate: true, autoRotateSpeed: 0.08 });
 
     var waterBump = ns.Three.getWaterBumpTexture();
     var pond = new THREE.Mesh(
@@ -413,18 +503,18 @@
         bumpMap: waterBump,
         bumpScale: 0.04
       })
- );
+    );
     pond.rotation.x = -Math.PI / 2;
     pond.receiveShadow = true;
     scene.add(pond);
 
     var heartLamp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.56, 28, 28),
+      new THREE.SphereGeometry(0.62, 28, 28),
       new THREE.MeshStandardMaterial({ color: 0xFFE6A8, emissive: 0xE59A54, emissiveIntensity: 0.85 })
- );
+    );
     heartLamp.position.y = 0.72;
     scene.add(heartLamp);
-    var heartHalo = ns.Three.createGlowSprite('#FFD98F', 3.2, 0.65);
+    var heartHalo = ns.Three.createGlowSprite('#FFD98F', 3.4, 0.65);
     heartHalo.position.y = 0.72;
     scene.add(heartHalo);
 
@@ -436,7 +526,7 @@
       var circle = new THREE.Mesh(
         new THREE.RingGeometry(rd.radius - 0.045, rd.radius + 0.045, 72),
         new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
- );
+      );
       circle.rotation.x = -Math.PI / 2;
       circle.position.y = 0.04;
       rg.add(circle);
@@ -448,7 +538,7 @@
         var rock = new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.32, 0),
           new THREE.MeshStandardMaterial({ color: 0x6E6A66, roughness: 0.88 })
- );
+        );
         rock.position.set(Math.cos(ang) * rd.radius, 0.28, Math.sin(ang) * rd.radius);
         rg.add(rock);
 
@@ -460,57 +550,11 @@
         items.push({ rock: rock, lotus: lotus });
       }
       scene.add(rg);
-      ringGroups.push({ circle: circle, items: items, data: rd });
+      ringGroups.push({ group: rg, circle: circle, items: items, data: rd });
     });
 
     var fireflies = ns.Three.createAmbientParticles(80, 18, '#FFD8E0');
     scene.add(fireflies);
-
-    function renderStep() {
-      var box = document.getElementById('metta-card');
-      document.getElementById('metta-progress').textContent = 'Tiến độ lan tỏa: ' + activeStep + '/4 vòng';
-      if (activeStep >= ringsData.length) {
-        ns.Audio.bell(288, 4.0);
-        var isNew = ns.State.unlockCard('kinh-tu-bi');
-        renderCardReveal('metta-reveal', 'kinh-tu-bi', isNew);
-        box.innerHTML =
- '<div style="font-weight:700;color:var(--sage);margin-bottom:6px">🌸 Cả 4 vòng sóng Từ Bi đã nở hoa sen rực rỡ!</div>' +
- '<p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px">Khi lòng bạn ấm áp với chính mình, ánh sáng ấy tự nhiên lan ra cả những người khó mến nhất.</p>' +
- '<button class="btn btn-secondary" id="btn-metta-replay">Lan tỏa lại từ đầu</button>';
-        document.getElementById('btn-metta-replay').addEventListener('click', function () { mountVongSongTuBi(hudEl); });
-        return;
-      }
-      var cur = ringsData[activeStep];
-      box.innerHTML =
- '<div style="font-size:0.74rem;font-weight:700;color:var(--accent);margin-bottom:4px">' + cur.name + '</div>' +
- '<div style="font-family:var(--font-serif);font-size:1.02rem;margin-bottom:12px">“' + cur.wish + '”</div>' +
- '<button class="btn btn-primary" id="btn-send-metta" style="width:100%">🌸 Gửi vòng sóng Từ Bi</button>';
-
-      document.getElementById('btn-send-metta').addEventListener('click', function () {
-        ns.Audio.bell(260 + activeStep * 36, 2.8);
-        var rg = ringGroups[activeStep];
-        rg.circle.material.color.setHex(cur.color);
-        rg.circle.material.opacity = 0.78;
-        rg.items.forEach(function (it) {
-          it.rock.visible = false;
-          it.lotus.visible = true;
-        });
-
-        var w = new THREE.Mesh(
-          new THREE.RingGeometry(0.4, 0.75, 64),
-          new THREE.MeshBasicMaterial({ color: cur.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
- );
-        w.rotation.x = -Math.PI / 2;
-        w.position.y = 0.12;
-        scene.add(w);
-        pulseWaves.push(w);
-
-        activeStep++;
-        renderStep();
-      });
-    }
-
-    renderStep();
 
     ns.Three.setActiveController({
       scene: scene, camera: camera, orbit: orbit,
@@ -540,6 +584,81 @@
         ns.Three.animateAmbientParticles(fireflies, dt, elapsed);
       }
     });
+
+    var ringPins = [];
+
+    function sendMettaWave() {
+      if (activeStep >= ringsData.length) return;
+      var cur = ringsData[activeStep];
+      ns.Audio.bell(260 + activeStep * 36, 2.8);
+      var rg = ringGroups[activeStep];
+      rg.circle.material.color.setHex(cur.color);
+      rg.circle.material.opacity = 0.78;
+      rg.items.forEach(function (it) {
+        it.rock.visible = false;
+        it.lotus.visible = true;
+      });
+
+      var w = new THREE.Mesh(
+        new THREE.RingGeometry(0.4, 0.75, 64),
+        new THREE.MeshBasicMaterial({ color: cur.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+      );
+      w.rotation.x = -Math.PI / 2;
+      w.position.y = 0.12;
+      scene.add(w);
+      pulseWaves.push(w);
+
+      activeStep++;
+      syncRings();
+    }
+
+    function syncRings() {
+      ns.SpatialUI.setStageProgress('Lan tỏa: ' + activeStep + '/4 vòng', activeStep >= ringsData.length);
+      for (var i = 0; i < ringsData.length; i++) {
+        var rd = ringsData[i];
+        var side = i % 2 === 0 ? 'right' : 'left';
+        var ax = (side === 'right' ? 1 : -1) * rd.radius;
+        var state = i < activeStep ? 'done' : i === activeStep ? 'active' : 'pending';
+        var cfg = {
+          anchor: [ax, 0.55, (i - 1.5) * 0.35],
+          side: side,
+          state: state,
+          number: String(i + 1),
+          badge: 'Vòng ' + (i + 1) + '/4',
+          shortTitle: rd.name,
+          title: rd.name,
+          desc: '<em>“' + rd.wish + '”</em>',
+          actionLabel: '🌸 Gửi vòng sóng Từ Bi',
+          hint: 'Chạm vào Ngọn Đèn Tâm giữa hồ hoặc bấm nút',
+          onAction: (function (k) {
+            return function () { if (k === activeStep) sendMettaWave(); };
+          })(i)
+        };
+        if (!ringPins[i]) ringPins[i] = ns.SpatialUI.addPin(cfg);
+        else ns.SpatialUI.updatePin(ringPins[i], cfg);
+      }
+
+      if (activeStep >= ringsData.length) {
+        ns.Audio.bell(288, 4.0);
+        var isNew = ns.State.unlockCard('kinh-tu-bi');
+        renderCardReveal('metta-reveal', 'kinh-tu-bi', isNew);
+        ns.SpatialUI.showCompletePill(hudEl, '🌸 Cả 4 vòng sóng Từ Bi đã nở hoa sen rực rỡ!', 'Lan tỏa lại từ đầu', function () {
+          mountVongSongTuBi(hudEl);
+        });
+      }
+    }
+
+    ns.SpatialUI.bindMeshInteractions(camera, orbit, function () {
+      if (activeStep >= ringsData.length) return [];
+      var targets = [{ mesh: heartLamp, onClick: sendMettaWave }];
+      var curRg = ringGroups[activeStep];
+      curRg.items.forEach(function (it) {
+        if (it.rock.visible) targets.push({ mesh: it.rock, onClick: sendMettaWave });
+      });
+      return targets;
+    });
+
+    syncRings();
   }
 
   ns.Scenes = ns.Scenes || {};

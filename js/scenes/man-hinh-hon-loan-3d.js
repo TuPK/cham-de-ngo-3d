@@ -4,6 +4,7 @@
   function mount(hudEl) {
     var running = false;
     var paused = false;
+    var pausedByReader = false;
     var holding = false;
     var progress = 0; // 0..100
     var caught = 0;
@@ -269,6 +270,20 @@
 
     ns.Three.setActiveController({
       scene: scene, camera: camera, orbit: orbit,
+      onPause: function () {
+        if (!paused) {
+          pausedByReader = true;
+          paused = true;
+        }
+        holding = false;
+        if (holdBtn) holdBtn.classList.remove('holding');
+      },
+      onResume: function () {
+        if (pausedByReader) {
+          pausedByReader = false;
+          if (progress < 100) paused = false;
+        }
+      },
       onThemeChange: function (dark) { ns.Three.applyTheme(scene, lights, dark); },
       update: function (dt, elapsed) {
         var targetTilt = (holding && !paused && progress < 100) ? 0.56 : 0;

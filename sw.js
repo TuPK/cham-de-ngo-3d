@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-de-ngo-3d-v28';
+const CACHE_NAME = 'cham-de-ngo-3d-v33';
 const ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,10 @@ const ASSETS = [
   './css/sutra-reader.css',
   './css/tinh-thuc.css',
   './css/chibi-ui.css',
+  './css/spatial-ui.css',
   './js/tinh-thuc-data.js',
   './js/tinh-thuc-db.js',
+  './js/tinh-thuc-format.js',
   './js/tinh-thuc.js',
   './assets/icon.svg',
   './assets/art/bg_a_tu_la.jpg',
@@ -48,6 +50,7 @@ const ASSETS = [
   './js/data.js',
   './js/sutra-commentaries.js',
   './js/sutra-reader.js',
+  './js/spatial-ui.js',
   './js/three-utils.js',
   './js/sculpt-3d.js',
   './js/scenes/hub-3d.js',

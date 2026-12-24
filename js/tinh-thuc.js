@@ -1,5 +1,6 @@
 (function (global) {
   var DB = global.ChamDeNgo.TinhThucDB;
+  var Fmt = global.ChamDeNgo.TinhThucFormat;
   var APP_STATE_KEY = 'cham_de_ngo_3d_v2';
 
   var allPosts = [];
@@ -8,13 +9,18 @@
   var searchQuery = '';
   var currentPost = null;
 
-  // Audio player state
+  // Audio player state (decoupled from modal so playback survives popup close)
   var voiceAudio = new Audio();
   var activeObjectUrl = null;
+  var activeAudioPost = null;
+  var activeAudioMode = null; // 'file' | 'tts' | null
+  var activeAudioName = '';
+  var hasStartedPlayback = false;
   var ambientBgm = null;
   var ambientEnabled = false;
   var playbackRate = 1;
   var ttsActive = false;
+  var ttsPaused = false;
   var audioCtx = null;
 
   var CADENCE_LABELS = {
@@ -158,7 +164,9 @@
     }
     var featured = allPosts.find(function (p) { return p.pinned; }) || allPosts[0];
     var coverClass = 'cover-' + (featured.coverTheme || 'sunrise');
-    var firstPara = String(featured.content || '').split(/\n\s*\n/)[0] || '';
+    var displayTitle = Fmt ? Fmt.formatTitle(featured.title) : featured.title;
+    var displayQuote = Fmt ? Fmt.getDisplayQuote(featured) : (featured.quote || '');
+    var excerpt = Fmt ? Fmt.getHeroExcerpt(featured, displayQuote) : (String(featured.content || '').split(/\n\s*\n/)[0] || '');
     var mins = estimateReadMins(featured.content);
     var audioBadge = hasAudio(featured)
       ? '<span class="tt-badge tt-badge-audio">🎧 Có bản Audio</span>'
@@ -174,9 +182,9 @@
           '</div>' +
           '<span class="tt-hero-meta">✨ Thông điệp nổi bật • ' + formatDateVi(featured.date) + ' • Đọc ~' + mins + ' phút</span>' +
         '</div>' +
-        '<h2 class="tt-hero-title">' + escapeHtml(featured.title) + '</h2>' +
-        (featured.quote ? '<div class="tt-hero-quote">“' + escapeHtml(featured.quote) + '”</div>' : '') +
-        '<p class="tt-hero-excerpt">' + escapeHtml(firstPara) + '</p>' +
+        '<h2 class="tt-hero-title">' + escapeHtml(displayTitle) + '</h2>' +
+        (displayQuote ? '<div class="tt-hero-quote">“' + escapeHtml(displayQuote) + '”</div>' : '') +
+        (excerpt ? '<p class="tt-hero-excerpt">' + escapeHtml(excerpt) + '</p>' : '') +
         '<div class="tt-hero-actions">' +
           '<button class="tt-btn tt-btn-primary" id="hero-read-btn" type="button">📖 Đọc trọn bài</button>' +
           '<button class="tt-btn tt-btn-sage" id="hero-listen-btn" type="button">' + (hasAudio(featured) ? '🎧 Nghe âm thanh' : '🗣️ Nghe đọc bài') + '</button>' +
@@ -250,7 +258,8 @@
       var isRead = (st.readIds || []).indexOf(p.id) !== -1;
       var isSaved = (st.savedIds || []).indexOf(p.id) !== -1;
       var mins = estimateReadMins(p.content);
-      var excerpt = p.quote || String(p.content || '').slice(0, 140);
+      var cardTitle = Fmt ? Fmt.formatTitle(p.title) : p.title;
+      var excerpt = (Fmt ? Fmt.getDisplayQuote(p) : p.quote) || String(p.content || '').slice(0, 140);
 
       return '<article class="tt-card' + (isRead ? ' is-read' : '') + '" data-post-id="' + escapeHtml(p.id) + '">' +
         '<div class="tt-badges">' +
@@ -259,7 +268,7 @@
           (hasAudio(p) ? '<span class="tt-badge tt-badge-audio">🎧 Audio</span>' : '') +
           (isSaved ? '<span class="tt-badge tt-badge-topic" style="margin-left:auto">🔖</span>' : '') +
         '</div>' +
-        '<h3 class="tt-card-title">' + escapeHtml(p.title) + '</h3>' +
+        '<h3 class="tt-card-title">' + escapeHtml(cardTitle) + '</h3>' +
         '<p class="tt-card-quote">“' + escapeHtml(excerpt) + '”</p>' +
         '<div class="tt-card-foot">' +
           '<span>' + formatDateVi(p.date) + ' • ~' + mins + ' phút' + (isRead ? ' • ✓ Đã đọc' : '') + '</span>' +
@@ -278,10 +287,26 @@
   }
 
   // ==================== FOCUS READER & AUDIO PLAYER ====================
+  function isAudioPlaying() {
+    if (activeAudioMode === 'file') return !voiceAudio.paused && !voiceAudio.ended;
+    if (activeAudioMode === 'tts') return ttsActive && !ttsPaused;
+    return false;
+  }
+
+  function isAudioSessionActive() {
+    return !!(activeAudioPost && activeAudioMode && hasStartedPlayback);
+  }
+
+  function isModalShowingActiveAudio() {
+    return !!(currentPost && activeAudioPost && currentPost.id === activeAudioPost.id);
+  }
+
   function stopAllAudio() {
     try {
       voiceAudio.pause();
       voiceAudio.currentTime = 0;
+      voiceAudio.removeAttribute('src');
+      voiceAudio.load();
     } catch (e) {}
     if (ambientBgm) {
       try { ambientBgm.pause(); } catch (e) {}
@@ -290,10 +315,213 @@
       try { global.speechSynthesis.cancel(); } catch (e) {}
     }
     ttsActive = false;
+    ttsPaused = false;
+    activeAudioPost = null;
+    activeAudioMode = null;
+    activeAudioName = '';
+    hasStartedPlayback = false;
     if (activeObjectUrl) {
       try { URL.revokeObjectURL(activeObjectUrl); } catch (e) {}
       activeObjectUrl = null;
     }
+    hideMiniPlayer();
+    syncAllAudioUI();
+  }
+
+  function showMiniPlayer() {
+    var el = document.getElementById('tt-mini-player');
+    if (!el || !isAudioSessionActive()) return;
+    updateMiniPlayerUI();
+    el.classList.add('visible');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideMiniPlayer() {
+    var el = document.getElementById('tt-mini-player');
+    if (!el) return;
+    el.classList.remove('visible');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateMiniPlayerUI() {
+    var el = document.getElementById('tt-mini-player');
+    if (!el || !activeAudioPost) return;
+    var playBtn = document.getElementById('mini-play-btn');
+    var statusEl = document.getElementById('mini-status');
+    var timeEl = document.getElementById('mini-time');
+    var titleEl = document.getElementById('mini-title');
+    var progWrap = document.getElementById('mini-progress-wrap');
+    var seekEl = document.getElementById('mini-seek');
+
+    var playing = isAudioPlaying();
+    el.classList.toggle('is-playing', playing);
+    if (playBtn) {
+      playBtn.textContent = playing ? '❚❚' : '▶';
+      playBtn.setAttribute('aria-label', playing ? 'Tạm dừng âm thanh' : 'Tiếp tục phát âm thanh');
+    }
+    if (titleEl) {
+      titleEl.textContent = Fmt ? Fmt.formatTitle(activeAudioPost.title) : activeAudioPost.title;
+    }
+
+    if (activeAudioMode === 'file') {
+      if (progWrap) progWrap.style.display = 'flex';
+      var ended = voiceAudio.ended && voiceAudio.duration > 0;
+      if (statusEl) {
+        statusEl.textContent = playing ? 'Đang phát audio' : (ended ? 'Đã nghe xong' : 'Đã tạm dừng');
+      }
+      if (timeEl) {
+        timeEl.textContent = formatTime(voiceAudio.currentTime) + ' / ' + formatTime(voiceAudio.duration);
+      }
+      if (seekEl && isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+        seekEl.value = (voiceAudio.currentTime / voiceAudio.duration) * 100;
+      }
+    } else if (activeAudioMode === 'tts') {
+      if (progWrap) progWrap.style.display = 'none';
+      if (statusEl) {
+        statusEl.textContent = playing ? 'Đang đọc bài' : (ttsPaused ? 'Đã tạm dừng đọc' : 'Đã đọc xong');
+      }
+      if (timeEl) timeEl.textContent = 'Giọng đọc';
+    }
+  }
+
+  function syncModalAudioUI() {
+    if (!currentPost) return;
+    var showingActive = isModalShowingActiveAudio();
+
+    var playBtn = document.getElementById('audio-play-btn');
+    var seekEl = document.getElementById('audio-seek');
+    var curEl = document.getElementById('audio-cur');
+    var durEl = document.getElementById('audio-dur');
+    if (playBtn) {
+      if (showingActive && activeAudioMode === 'file') {
+        playBtn.textContent = isAudioPlaying() ? '❚❚' : '▶';
+        if (curEl) curEl.textContent = formatTime(voiceAudio.currentTime);
+        if (durEl) durEl.textContent = formatTime(voiceAudio.duration);
+        if (seekEl && isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+          seekEl.value = (voiceAudio.currentTime / voiceAudio.duration) * 100;
+        }
+      } else {
+        playBtn.textContent = '▶';
+      }
+    }
+
+    var ttsBtn = document.getElementById('tts-toggle-btn');
+    if (ttsBtn) {
+      if (showingActive && activeAudioMode === 'tts') {
+        if (ttsActive && !ttsPaused) {
+          ttsBtn.textContent = '⏸ Tạm dừng đọc';
+        } else if (ttsActive && ttsPaused) {
+          ttsBtn.textContent = '▶ Tiếp tục đọc';
+        } else {
+          ttsBtn.textContent = '▶ Nghe lại bài này';
+        }
+      } else {
+        ttsBtn.textContent = '▶ Nghe đọc bài này';
+      }
+    }
+  }
+
+  function syncAllAudioUI() {
+    syncModalAudioUI();
+    updateMiniPlayerUI();
+  }
+
+  function startTtsForPost(post) {
+    if (!('speechSynthesis' in global)) {
+      toast('Trình duyệt của bạn chưa hỗ trợ đọc giọng nói tự động.');
+      return;
+    }
+    if (activeAudioMode === 'file') {
+      try { voiceAudio.pause(); } catch (e) {}
+    }
+    global.speechSynthesis.cancel();
+    var fullText = post.title + '. ' + (post.quote ? post.quote + '. ' : '') + post.content;
+    var utter = new SpeechSynthesisUtterance(fullText);
+    utter.lang = 'vi-VN';
+    utter.rate = 0.92;
+    utter.onend = function () {
+      if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'tts') {
+        ttsActive = false;
+        ttsPaused = false;
+        if (ambientBgm) ambientBgm.pause();
+        playBell(288, 3.2);
+        syncAllAudioUI();
+      }
+    };
+    utter.onerror = function () {
+      if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'tts') {
+        ttsActive = false;
+        ttsPaused = false;
+        if (ambientBgm) ambientBgm.pause();
+        syncAllAudioUI();
+      }
+    };
+    activeAudioPost = post;
+    activeAudioMode = 'tts';
+    activeAudioName = 'Giọng đọc tự động';
+    hasStartedPlayback = true;
+    ttsActive = true;
+    ttsPaused = false;
+    if (ambientEnabled && ambientBgm) {
+      ambientBgm.volume = 0.14;
+      ambientBgm.play().catch(function () {});
+    }
+    global.speechSynthesis.speak(utter);
+    if (isModalShowingActiveAudio()) hideMiniPlayer();
+    syncAllAudioUI();
+  }
+
+  function toggleActiveAudioPlayback() {
+    if (!activeAudioPost || !activeAudioMode) return;
+    if (activeAudioMode === 'file') {
+      if (voiceAudio.paused || voiceAudio.ended) {
+        if (voiceAudio.ended) voiceAudio.currentTime = 0;
+        voiceAudio.play().then(function () {
+          hasStartedPlayback = true;
+          if (ambientEnabled && ambientBgm) {
+            ambientBgm.volume = 0.16;
+            ambientBgm.play().catch(function () {});
+          }
+          syncAllAudioUI();
+        }).catch(function () {
+          toast('Không thể phát file âm thanh này. Hãy kiểm tra lại đường dẫn audio.');
+        });
+      } else {
+        voiceAudio.pause();
+        if (ambientBgm) ambientBgm.pause();
+        syncAllAudioUI();
+      }
+    } else if (activeAudioMode === 'tts') {
+      if (!('speechSynthesis' in global)) return;
+      if (ttsActive && !ttsPaused) {
+        try { global.speechSynthesis.pause(); } catch (e) {}
+        ttsPaused = true;
+        if (ambientBgm) ambientBgm.pause();
+        syncAllAudioUI();
+      } else if (ttsActive && ttsPaused) {
+        try { global.speechSynthesis.resume(); } catch (e) {}
+        ttsPaused = false;
+        if (ambientEnabled && ambientBgm) {
+          ambientBgm.volume = 0.14;
+          ambientBgm.play().catch(function () {});
+        }
+        syncAllAudioUI();
+      } else {
+        startTtsForPost(activeAudioPost);
+      }
+    }
+  }
+
+  function bindGlobalVoiceEvents() {
+    voiceAudio.addEventListener('loadedmetadata', syncAllAudioUI);
+    voiceAudio.addEventListener('timeupdate', syncAllAudioUI);
+    voiceAudio.addEventListener('play', syncAllAudioUI);
+    voiceAudio.addEventListener('pause', syncAllAudioUI);
+    voiceAudio.addEventListener('ended', function () {
+      if (ambientBgm) ambientBgm.pause();
+      playBell(288, 3.2);
+      syncAllAudioUI();
+    });
   }
 
   function applyReaderFontSize(size) {
@@ -302,37 +530,49 @@
   }
 
   function openReader(post, autoListen) {
-    stopAllAudio();
+    var isSameActive = !!(activeAudioPost && activeAudioPost.id === post.id);
+    if (autoListen && !isSameActive) {
+      stopAllAudio();
+    }
+    if (isSameActive) {
+      hideMiniPlayer();
+    }
+
     currentPost = post;
     DB.markRead(post.id);
     renderStreak();
     renderGrid();
 
     var st = DB.loadUserState();
-    applyReaderFontSize(st.fontSize || 18);
+    applyReaderFontSize(st.fontSize || 19);
 
     var badgesEl = document.getElementById('reader-badges');
     badgesEl.innerHTML =
       '<span class="tt-badge tt-badge-' + post.cadence + '">' + (CADENCE_LABELS[post.cadence] || '☀️ Hàng ngày') + '</span>' +
       '<span class="tt-badge tt-badge-topic">' + escapeHtml(post.topic || 'Tỉnh giác') + '</span>';
 
-    document.getElementById('reader-title').textContent = post.title;
+    document.getElementById('reader-title').textContent = Fmt ? Fmt.formatTitle(post.title) : post.title;
     document.getElementById('reader-meta').textContent =
       (post.author || 'Tỉnh Thức Mỗi Ngày') + ' • ' + formatDateVi(post.date) + ' • Đọc ~' + estimateReadMins(post.content) + ' phút';
 
+    var displayQuote = Fmt ? Fmt.getDisplayQuote(post) : (post.quote || '').trim();
     var quoteEl = document.getElementById('reader-quote');
-    if (post.quote && post.quote.trim()) {
+    if (displayQuote) {
       quoteEl.style.display = 'block';
-      quoteEl.textContent = '“' + post.quote.trim() + '”';
+      quoteEl.textContent = '“' + displayQuote + '”';
     } else {
       quoteEl.style.display = 'none';
     }
 
     var proseEl = document.getElementById('reader-prose');
-    var paragraphs = String(post.content || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
-    proseEl.innerHTML = paragraphs.map(function (para) {
-      return '<p>' + escapeHtml(para.trim()) + '</p>';
-    }).join('');
+    if (Fmt) {
+      proseEl.innerHTML = Fmt.renderProseHtml(post.content);
+    } else {
+      var paragraphs = String(post.content || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
+      proseEl.innerHTML = paragraphs.map(function (para) {
+        return '<p>' + escapeHtml(para.trim()) + '</p>';
+      }).join('');
+    }
 
     // Bookmark button
     var isSaved = (st.savedIds || []).indexOf(post.id) !== -1;
@@ -347,7 +587,7 @@
     var savedRef = st.reflections && st.reflections[post.id] ? st.reflections[post.id].text : '';
     document.getElementById('reader-reflection-input').value = savedRef;
 
-    // Setup Audio area
+    // Setup Audio area (preserving live playback if reopening same post)
     setupReaderAudio(post, autoListen);
 
     var backdrop = document.getElementById('reader-backdrop');
@@ -356,122 +596,156 @@
     document.getElementById('reader-body').scrollTop = 0;
   }
 
+  function renderFilePlayerMarkup(area, audioName) {
+    area.innerHTML =
+      '<div class="tt-player">' +
+        '<div class="tt-player-head">' +
+          '<div class="tt-player-title">🎧 Nghe bản thu âm tỉnh thức</div>' +
+          '<span style="font-size:0.78rem;color:var(--ink-soft)">' + escapeHtml(audioName || '') + '</span>' +
+        '</div>' +
+        '<div class="tt-player-controls">' +
+          '<button class="tt-play-circle" id="audio-play-btn" type="button" aria-label="Phát hoặc tạm dừng">▶</button>' +
+          '<button class="tt-btn tt-btn-sm" id="audio-back-10" type="button">-10s</button>' +
+          '<div class="tt-seek-wrap">' +
+            '<input type="range" id="audio-seek" min="0" max="100" value="0" step="0.1" />' +
+            '<div class="tt-time-row"><span id="audio-cur">0:00</span><span id="audio-dur">0:00</span></div>' +
+          '</div>' +
+          '<button class="tt-btn tt-btn-sm" id="audio-fwd-15" type="button">+15s</button>' +
+        '</div>' +
+        '<div class="tt-player-extras">' +
+          '<button class="tt-btn tt-btn-sm" id="audio-speed-btn" type="button">Tốc độ: ' + playbackRate + 'x</button>' +
+          '<button class="tt-btn tt-btn-sm' + (ambientEnabled ? ' tt-btn-sage' : '') + '" id="audio-ambient-btn" type="button">🎵 Nhạc thiền nền: ' + (ambientEnabled ? 'Bật' : 'Tắt') + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindFilePlayerControls(post, resolved) {
+    var playBtn = document.getElementById('audio-play-btn');
+    var seekEl = document.getElementById('audio-seek');
+    var speedBtn = document.getElementById('audio-speed-btn');
+    var ambBtn = document.getElementById('audio-ambient-btn');
+
+    function activateAndPlayThisPost() {
+      if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'file') {
+        toggleActiveAudioPlayback();
+        return;
+      }
+      // Switch audio session to this post
+      if (global.speechSynthesis) {
+        try { global.speechSynthesis.cancel(); } catch (e) {}
+      }
+      ttsActive = false;
+      ttsPaused = false;
+      if (activeObjectUrl && activeObjectUrl !== resolved.src) {
+        try { URL.revokeObjectURL(activeObjectUrl); } catch (e) {}
+        activeObjectUrl = null;
+      }
+      if (resolved.isObjectUrl) activeObjectUrl = resolved.src;
+      activeAudioPost = post;
+      activeAudioMode = 'file';
+      activeAudioName = resolved.name || '';
+      voiceAudio.src = resolved.src;
+      voiceAudio.playbackRate = playbackRate;
+      voiceAudio.load();
+      hideMiniPlayer();
+      voiceAudio.play().then(function () {
+        hasStartedPlayback = true;
+        if (ambientEnabled && ambientBgm) {
+          ambientBgm.volume = 0.16;
+          ambientBgm.play().catch(function () {});
+        }
+        syncAllAudioUI();
+      }).catch(function () {
+        toast('Không thể phát file âm thanh này. Hãy kiểm tra lại đường dẫn audio.');
+      });
+    }
+
+    playBtn.addEventListener('click', activateAndPlayThisPost);
+
+    document.getElementById('audio-back-10').addEventListener('click', function () {
+      if (!isModalShowingActiveAudio() || activeAudioMode !== 'file') return;
+      voiceAudio.currentTime = Math.max(0, voiceAudio.currentTime - 10);
+      syncAllAudioUI();
+    });
+    document.getElementById('audio-fwd-15').addEventListener('click', function () {
+      if (!isModalShowingActiveAudio() || activeAudioMode !== 'file') return;
+      voiceAudio.currentTime = Math.min(voiceAudio.duration || 0, voiceAudio.currentTime + 15);
+      syncAllAudioUI();
+    });
+
+    seekEl.addEventListener('input', function () {
+      if (!isModalShowingActiveAudio() || activeAudioMode !== 'file') return;
+      if (isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+        voiceAudio.currentTime = (Number(seekEl.value) / 100) * voiceAudio.duration;
+        syncAllAudioUI();
+      }
+    });
+
+    speedBtn.addEventListener('click', function () {
+      var speeds = [0.85, 1, 1.15, 1.25];
+      var idx = speeds.indexOf(playbackRate);
+      playbackRate = speeds[(idx + 1) % speeds.length];
+      voiceAudio.playbackRate = playbackRate;
+      speedBtn.textContent = 'Tốc độ: ' + playbackRate + 'x';
+    });
+
+    ambBtn.addEventListener('click', function () {
+      ambientEnabled = !ambientEnabled;
+      ambBtn.textContent = '🎵 Nhạc thiền nền: ' + (ambientEnabled ? 'Bật' : 'Tắt');
+      ambBtn.classList.toggle('tt-btn-sage', ambientEnabled);
+      if (ambientBgm) {
+        if (ambientEnabled && isAudioPlaying()) {
+          ambientBgm.volume = 0.16;
+          ambientBgm.play().catch(function () {});
+        } else {
+          ambientBgm.pause();
+        }
+      }
+    });
+
+    syncAllAudioUI();
+  }
+
   function setupReaderAudio(post, autoListen) {
     var area = document.getElementById('reader-audio-area');
     area.innerHTML = '';
+
+    // Case 1: Reopening the exact post whose file audio is already loaded/playing
+    if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'file') {
+      renderFilePlayerMarkup(area, activeAudioName);
+      bindFilePlayerControls(post, { src: voiceAudio.src, name: activeAudioName, isObjectUrl: !!activeObjectUrl });
+      if (autoListen && voiceAudio.paused) {
+        toggleActiveAudioPlayback();
+      }
+      return;
+    }
 
     DB.resolveAudioSource(post).then(function (resolved) {
       if (currentPost !== post) return;
 
       if (resolved && resolved.src) {
-        if (resolved.isObjectUrl) activeObjectUrl = resolved.src;
-        voiceAudio.src = resolved.src;
-        voiceAudio.playbackRate = playbackRate;
-        voiceAudio.load();
-
-        area.innerHTML =
-          '<div class="tt-player">' +
-            '<div class="tt-player-head">' +
-              '<div class="tt-player-title">🎧 Nghe bản thu âm tỉnh thức</div>' +
-              '<span style="font-size:0.76rem;color:var(--ink-soft)">' + escapeHtml(resolved.name || '') + '</span>' +
-            '</div>' +
-            '<div class="tt-player-controls">' +
-              '<button class="tt-play-circle" id="audio-play-btn" type="button" aria-label="Phát hoặc tạm dừng">▶</button>' +
-              '<button class="tt-btn tt-btn-sm" id="audio-back-10" type="button">-10s</button>' +
-              '<div class="tt-seek-wrap">' +
-                '<input type="range" id="audio-seek" min="0" max="100" value="0" step="0.1" />' +
-                '<div class="tt-time-row"><span id="audio-cur">0:00</span><span id="audio-dur">0:00</span></div>' +
-              '</div>' +
-              '<button class="tt-btn tt-btn-sm" id="audio-fwd-15" type="button">+15s</button>' +
-            '</div>' +
-            '<div class="tt-player-extras">' +
-              '<button class="tt-btn tt-btn-sm" id="audio-speed-btn" type="button">Tốc độ: ' + playbackRate + 'x</button>' +
-              '<button class="tt-btn tt-btn-sm' + (ambientEnabled ? ' tt-btn-sage' : '') + '" id="audio-ambient-btn" type="button">🎵 Nhạc thiền nền: ' + (ambientEnabled ? 'Bật' : 'Tắt') + '</button>' +
-            '</div>' +
-          '</div>';
-
-        var playBtn = document.getElementById('audio-play-btn');
-        var seekEl = document.getElementById('audio-seek');
-        var curEl = document.getElementById('audio-cur');
-        var durEl = document.getElementById('audio-dur');
-        var speedBtn = document.getElementById('audio-speed-btn');
-        var ambBtn = document.getElementById('audio-ambient-btn');
-
-        function syncPlayUI() {
-          if (!playBtn) return;
-          playBtn.textContent = voiceAudio.paused ? '▶' : '❚❚';
+        // If nothing is currently playing in background, preload metadata immediately so duration shows up
+        if (!isAudioSessionActive()) {
+          if (activeObjectUrl && activeObjectUrl !== resolved.src) {
+            try { URL.revokeObjectURL(activeObjectUrl); } catch (e) {}
+            activeObjectUrl = null;
+          }
+          if (resolved.isObjectUrl) activeObjectUrl = resolved.src;
+          activeAudioPost = post;
+          activeAudioMode = 'file';
+          activeAudioName = resolved.name || '';
+          hasStartedPlayback = false;
+          voiceAudio.src = resolved.src;
+          voiceAudio.playbackRate = playbackRate;
+          voiceAudio.load();
         }
 
-        playBtn.addEventListener('click', function () {
-          if (voiceAudio.paused) {
-            voiceAudio.play().then(function () {
-              syncPlayUI();
-              if (ambientEnabled && ambientBgm) {
-                ambientBgm.volume = 0.16;
-                ambientBgm.play().catch(function () {});
-              }
-            }).catch(function () {
-              toast('Không thể phát file âm thanh này. Hãy kiểm tra lại đường dẫn audio.');
-            });
-          } else {
-            voiceAudio.pause();
-            if (ambientBgm) ambientBgm.pause();
-            syncPlayUI();
-          }
-        });
-
-        document.getElementById('audio-back-10').addEventListener('click', function () {
-          voiceAudio.currentTime = Math.max(0, voiceAudio.currentTime - 10);
-        });
-        document.getElementById('audio-fwd-15').addEventListener('click', function () {
-          voiceAudio.currentTime = Math.min(voiceAudio.duration || 0, voiceAudio.currentTime + 15);
-        });
-
-        seekEl.addEventListener('input', function () {
-          if (isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
-            voiceAudio.currentTime = (Number(seekEl.value) / 100) * voiceAudio.duration;
-          }
-        });
-
-        speedBtn.addEventListener('click', function () {
-          var speeds = [0.85, 1, 1.15, 1.25];
-          var idx = speeds.indexOf(playbackRate);
-          playbackRate = speeds[(idx + 1) % speeds.length];
-          voiceAudio.playbackRate = playbackRate;
-          speedBtn.textContent = 'Tốc độ: ' + playbackRate + 'x';
-        });
-
-        ambBtn.addEventListener('click', function () {
-          ambientEnabled = !ambientEnabled;
-          ambBtn.textContent = '🎵 Nhạc thiền nền: ' + (ambientEnabled ? 'Bật' : 'Tắt');
-          ambBtn.classList.toggle('tt-btn-sage', ambientEnabled);
-          if (ambientBgm) {
-            if (ambientEnabled && !voiceAudio.paused) {
-              ambientBgm.volume = 0.16;
-              ambientBgm.play().catch(function () {});
-            } else {
-              ambientBgm.pause();
-            }
-          }
-        });
-
-        voiceAudio.onloadedmetadata = function () {
-          if (durEl) durEl.textContent = formatTime(voiceAudio.duration);
-        };
-        voiceAudio.ontimeupdate = function () {
-          if (curEl) curEl.textContent = formatTime(voiceAudio.currentTime);
-          if (seekEl && isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
-            seekEl.value = (voiceAudio.currentTime / voiceAudio.duration) * 100;
-          }
-        };
-        voiceAudio.onended = function () {
-          syncPlayUI();
-          if (ambientBgm) ambientBgm.pause();
-          playBell(288, 3.2);
-        };
+        renderFilePlayerMarkup(area, resolved.name || '');
+        bindFilePlayerControls(post, resolved);
 
         if (autoListen) {
-          playBtn.click();
+          var playBtn = document.getElementById('audio-play-btn');
+          if (playBtn) playBtn.click();
         }
       } else {
         // Text-only post: offer gentle Web Speech Vietnamese TTS listening mode
@@ -489,50 +763,20 @@
         var ttsBtn = document.getElementById('tts-toggle-btn');
         var ttsAmbBtn = document.getElementById('tts-ambient-btn');
 
-        function toggleTts() {
-          if (!('speechSynthesis' in global)) {
-            toast('Trình duyệt của bạn chưa hỗ trợ đọc giọng nói tự động.');
-            return;
+        ttsBtn.addEventListener('click', function () {
+          if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'tts') {
+            toggleActiveAudioPlayback();
+          } else {
+            startTtsForPost(post);
           }
-          if (ttsActive) {
-            global.speechSynthesis.cancel();
-            if (ambientBgm) ambientBgm.pause();
-            ttsActive = false;
-            ttsBtn.textContent = '▶ Nghe đọc bài này';
-            return;
-          }
-          global.speechSynthesis.cancel();
-          var fullText = post.title + '. ' + (post.quote ? post.quote + '. ' : '') + post.content;
-          var utter = new SpeechSynthesisUtterance(fullText);
-          utter.lang = 'vi-VN';
-          utter.rate = 0.92;
-          utter.onend = function () {
-            ttsActive = false;
-            if (ambientBgm) ambientBgm.pause();
-            if (ttsBtn) ttsBtn.textContent = '▶ Nghe lại bài này';
-            playBell(288, 3.2);
-          };
-          utter.onerror = function () {
-            ttsActive = false;
-            if (ambientBgm) ambientBgm.pause();
-            if (ttsBtn) ttsBtn.textContent = '▶ Nghe đọc bài này';
-          };
-          ttsActive = true;
-          ttsBtn.textContent = '⏹ Dừng nghe';
-          if (ambientEnabled && ambientBgm) {
-            ambientBgm.volume = 0.14;
-            ambientBgm.play().catch(function () {});
-          }
-          global.speechSynthesis.speak(utter);
-        }
+        });
 
-        ttsBtn.addEventListener('click', toggleTts);
         ttsAmbBtn.addEventListener('click', function () {
           ambientEnabled = !ambientEnabled;
           ttsAmbBtn.textContent = '🎵 Nhạc thiền nền: ' + (ambientEnabled ? 'Bật' : 'Tắt');
           ttsAmbBtn.classList.toggle('tt-btn-sage', ambientEnabled);
           if (ambientBgm) {
-            if (ambientEnabled && ttsActive) {
+            if (ambientEnabled && isAudioPlaying()) {
               ambientBgm.volume = 0.14;
               ambientBgm.play().catch(function () {});
             } else {
@@ -541,17 +785,30 @@
           }
         });
 
-        if (autoListen) toggleTts();
+        syncAllAudioUI();
+        if (autoListen) {
+          if (activeAudioPost && activeAudioPost.id === post.id && activeAudioMode === 'tts') {
+            if (!isAudioPlaying()) toggleActiveAudioPlayback();
+          } else {
+            startTtsForPost(post);
+          }
+        }
       }
     });
   }
 
   function closeReader() {
-    stopAllAudio();
     var backdrop = document.getElementById('reader-backdrop');
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
     currentPost = null;
+
+    // Keep audio playing and surface the floating mini-player if user was listening
+    if (isAudioSessionActive()) {
+      showMiniPlayer();
+    } else {
+      hideMiniPlayer();
+    }
   }
 
   // ==================== DATA LOAD & EVENTS ====================
@@ -566,6 +823,8 @@
   }
 
   function bindEvents() {
+    bindGlobalVoiceEvents();
+
     document.getElementById('btn-chime').addEventListener('click', function () {
       playBell(256, 4.0);
       toast('🔔 Thở vào thật sâu... thở ra thật chậm...');
@@ -598,14 +857,56 @@
       if (e.key === 'Escape' && currentPost) closeReader();
     });
 
+    // Floating mini-player controls
+    var miniPlayBtn = document.getElementById('mini-play-btn');
+    var miniCloseBtn = document.getElementById('mini-close-btn');
+    var miniOpenBtn = document.getElementById('mini-open-btn');
+    var miniSeek = document.getElementById('mini-seek');
+
+    if (miniPlayBtn) {
+      miniPlayBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleActiveAudioPlayback();
+      });
+    }
+    if (miniCloseBtn) {
+      miniCloseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        stopAllAudio();
+      });
+    }
+    if (miniSeek) {
+      ['click', 'mousedown', 'touchstart'].forEach(function (evName) {
+        miniSeek.addEventListener(evName, function (e) { e.stopPropagation(); });
+      });
+      miniSeek.addEventListener('input', function (e) {
+        e.stopPropagation();
+        if (activeAudioMode === 'file' && isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+          voiceAudio.currentTime = (Number(miniSeek.value) / 100) * voiceAudio.duration;
+          syncAllAudioUI();
+        }
+      });
+    }
+    if (miniOpenBtn) {
+      miniOpenBtn.addEventListener('click', function () {
+        if (activeAudioPost) openReader(activeAudioPost, false);
+      });
+      miniOpenBtn.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && activeAudioPost) {
+          e.preventDefault();
+          openReader(activeAudioPost, false);
+        }
+      });
+    }
+
     document.getElementById('btn-font-dec').addEventListener('click', function () {
       var st = DB.loadUserState();
-      var next = DB.setFontSize((st.fontSize || 18) - 1);
+      var next = DB.setFontSize((st.fontSize || 19) - 1);
       applyReaderFontSize(next);
     });
     document.getElementById('btn-font-inc').addEventListener('click', function () {
       var st = DB.loadUserState();
-      var next = DB.setFontSize((st.fontSize || 18) + 1);
+      var next = DB.setFontSize((st.fontSize || 19) + 1);
       applyReaderFontSize(next);
     });
 

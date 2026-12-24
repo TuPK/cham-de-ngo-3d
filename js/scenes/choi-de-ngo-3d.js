@@ -33,6 +33,9 @@
           if (activeLab === 'salt') mountSalt3D();
           else if (activeLab === 'arrow') mountArrow3D();
           else mountRaft3D();
+          if (ns.SutraReader && ns.SutraReader.updateContextButton) {
+            ns.SutraReader.updateContextButton('choi-de-ngo', { lab: activeLab });
+          }
         });
       });
     }

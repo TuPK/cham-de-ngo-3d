@@ -158,11 +158,28 @@
     if (e.key === 'Escape') close();
   }
 
+  function enterReadingPowerSave() {
+    document.body.classList.add('sutra-reading-mode');
+    var hoverLabel = document.getElementById('hover-label');
+    if (hoverLabel) hoverLabel.style.display = 'none';
+    if (ns.Three && ns.Three.pause) {
+      ns.Three.pause();
+    }
+  }
+
+  function exitReadingPowerSave() {
+    document.body.classList.remove('sutra-reading-mode');
+    if (ns.Three && ns.Three.resume) {
+      ns.Three.resume();
+    }
+  }
+
   function open(cardIdOrEntry, tab) {
     state.isOpen = true;
     state.tocOpenMobile = false;
     state.chapterSearch = '';
     state.bookError = '';
+    enterReadingPowerSave();
     if (cardIdOrEntry) {
       var found = findSutra(cardIdOrEntry);
       if (found) {
@@ -197,6 +214,7 @@
     document.removeEventListener('keydown', onKeyDown);
     var el = document.getElementById('sutra-reader-overlay');
     if (el && el.parentNode) el.parentNode.removeChild(el);
+    exitReadingPowerSave();
   }
 
   function render() {
@@ -853,15 +871,33 @@
     scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 
+  function syncContextOffset() {
+    var wrap = document.getElementById('sutra-context-pill-wrap');
+    if (!wrap) {
+      document.documentElement.style.setProperty('--sr-context-offset', '0px');
+      return;
+    }
+    var h = wrap.offsetHeight || 0;
+    document.documentElement.style.setProperty('--sr-context-offset', h > 0 ? (h + 14) + 'px' : '0px');
+  }
+
+  global.addEventListener('resize', syncContextOffset);
+
   function updateContextButton(route, opts) {
     var old = document.getElementById('sutra-context-pill-wrap');
     if (old && old.parentNode) old.parentNode.removeChild(old);
 
-    if (!route || route === 'hub' || route === 'ban-do-kinh' || route === 'coi-the-gioi') return;
+    if (!route || route === 'hub' || route === 'ban-do-kinh' || route === 'coi-the-gioi') {
+      syncContextOffset();
+      return;
+    }
 
     var list = getList();
     var matches = list.filter(function (s) { return s.route === route && s.vehicle !== 'luan-thu'; });
-    if (!matches.length) return;
+    if (!matches.length) {
+      syncContextOffset();
+      return;
+    }
 
     if (opts && opts.lab) {
       var exact = matches.filter(function (s) { return s.lab === opts.lab; });
@@ -885,11 +921,16 @@
     });
 
     document.body.appendChild(wrap);
+    syncContextOffset();
+    if (global.requestAnimationFrame) {
+      global.requestAnimationFrame(syncContextOffset);
+    }
   }
 
   ns.SutraReader = {
     open: open,
     close: close,
+    isOpen: function () { return state.isOpen; },
     updateContextButton: updateContextButton
   };
 })(window);

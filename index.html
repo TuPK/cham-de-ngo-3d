@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/sutra-reader.css" />
   <link rel="stylesheet" href="css/chibi-ui.css" />
+  <link rel="stylesheet" href="css/spatial-ui.css" />
 </head>
 <body>
   <!-- Loading Screen -->
@@ -22,6 +23,9 @@
 
   <!-- Full-Viewport Three.js WebGL Canvas Stage -->
  <div id="webgl-stage"></div>
+
+  <!-- 3D-Anchored Spatial Annotations & Direct Interaction Layer -->
+ <div id="spatial-3d-layer" aria-live="polite"></div>
 
   <!-- 3D Hover Tooltip -->
  <div id="hover-label"></div>
@@ -63,6 +67,7 @@
   <script src="js/sutra-commentaries.js"></script>
   <script src="js/sutra-reader.js"></script>
   <script src="js/three-utils.js"></script>
+  <script src="js/spatial-ui.js"></script>
   <script src="js/sculpt-3d.js"></script>
   <script src="js/scenes/hub-3d.js"></script>
   <script src="js/scenes/ban-do-kinh-3d.js"></script>

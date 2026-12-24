@@ -8,6 +8,8 @@
   var clock = null;
   var raycaster = null;
   var pointerNdc = null;
+  var isPaused = false;
+  var needsResizeOnResume = false;
   var glowCache = {};
   var texCache = {};
   var toonGradCache = {};
@@ -37,6 +39,10 @@
   }
 
   function onResize() {
+    if (isPaused) {
+      needsResizeOnResume = true;
+      return;
+    }
     if (!renderer || !activeController || !activeController.camera) return;
     var w = window.innerWidth, h = window.innerHeight;
     activeController.camera.aspect = w / h;
@@ -45,6 +51,10 @@
   }
 
   function loop() {
+    if (isPaused) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(loop);
     if (!activeController || !renderer) return;
     var dt = Math.min(clock.getDelta(), 0.05);
@@ -52,9 +62,68 @@
     if (activeController.orbit) activeController.orbit.update(dt);
     if (activeController.update) activeController.update(dt, elapsed);
     renderer.render(activeController.scene, activeController.camera);
+    if (ns.SpatialUI && activeController.camera) {
+      ns.SpatialUI.update(activeController.camera);
+    }
   }
 
+  function pause() {
+    if (isPaused) return;
+    isPaused = true;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (activeController) {
+      if (activeController.orbit && activeController.orbit.state) {
+        activeController.orbit.state._prevEnabled = activeController.orbit.state.enabled;
+        activeController.orbit.state.enabled = false;
+      }
+      if (activeController.onPause) {
+        try { activeController.onPause(); } catch (e) {}
+      }
+    }
+    if (stageEl) {
+      stageEl.style.display = 'none';
+    }
+  }
+
+  function resume() {
+    if (!isPaused) return;
+    isPaused = false;
+    if (stageEl) {
+      stageEl.style.display = '';
+    }
+    if (activeController) {
+      if (activeController.orbit && activeController.orbit.state) {
+        if (activeController.orbit.state._prevEnabled !== undefined) {
+          activeController.orbit.state.enabled = activeController.orbit.state._prevEnabled;
+          delete activeController.orbit.state._prevEnabled;
+        }
+      }
+      if (activeController.onResume) {
+        try { activeController.onResume(); } catch (e) {}
+      }
+    }
+    if (needsResizeOnResume) {
+      needsResizeOnResume = false;
+      onResize();
+    }
+    if (clock) {
+      clock.oldTime = (typeof performance === 'undefined' ? Date : performance).now();
+    }
+    if (renderer && activeController && activeController.scene && activeController.camera) {
+      renderer.render(activeController.scene, activeController.camera);
+    }
+    if (rafId === null) {
+      loop();
+    }
+  }
+
+  function getIsPaused() { return isPaused; }
+
   function setActiveController(ctrl) {
+    if (ns.SpatialUI && ns.SpatialUI.clear) ns.SpatialUI.clear();
     if (activeController) {
       if (activeController.orbit) activeController.orbit.dispose();
       if (activeController.cleanup) activeController.cleanup();
@@ -854,7 +923,9 @@
   }
 
   function raycastFromEvent(e, camera, objects) {
+    if (isPaused || !renderer) return [];
     var rect = renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return [];
     pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
@@ -863,6 +934,9 @@
 
   ns.Three = {
     initRenderer: initRenderer,
+    pause: pause,
+    resume: resume,
+    isPaused: getIsPaused,
     setActiveController: setActiveController,
     getActiveController: getActiveController,
     getDomElement: getDomElement,

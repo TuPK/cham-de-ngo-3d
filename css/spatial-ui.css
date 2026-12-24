@@ -1,0 +1,499 @@
+/* ==================== SPATIAL 3D-ANCHORED HUD & DIRECT INTERACTION ==================== */
+#spatial-3d-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ---------- 3D-Projected Spatial Pin Container ---------- */
+.sp-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.22s ease;
+  z-index: 2;
+}
+
+.sp-pin.is-active {
+  z-index: 12;
+}
+
+.sp-pin.is-expanded {
+  z-index: 16;
+}
+
+.sp-pin.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Anchor dot right on the 3D point */
+.sp-anchor-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--gold, #C29545);
+  border: 2px solid #FFFDF8;
+  box-shadow: 0 0 12px rgba(245, 206, 102, 0.85);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.sp-pin.is-active .sp-anchor-dot {
+  width: 15px;
+  height: 15px;
+  background: var(--accent, #E0825E);
+  box-shadow: 0 0 0 6px rgba(224, 130, 94, 0.28), 0 0 18px rgba(224, 130, 94, 0.85);
+  animation: spPulseDot 1.6s ease-in-out infinite;
+}
+
+.sp-pin.is-done .sp-anchor-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--sage, #7AA88E);
+  box-shadow: 0 0 10px rgba(122, 168, 142, 0.75);
+}
+
+.sp-pin.is-pending .sp-anchor-dot {
+  width: 24px;
+  height: 24px;
+  background: color-mix(in srgb, var(--surface-strong) 84%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--gold) 70%, var(--border));
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes spPulseDot {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(224, 130, 94, 0.32), 0 0 16px rgba(224, 130, 94, 0.85); }
+  50% { box-shadow: 0 0 0 12px rgba(224, 130, 94, 0.06), 0 0 24px rgba(224, 130, 94, 0.95); }
+}
+
+/* Connector line between 3D anchor dot and card/chip */
+.sp-pin-body {
+  position: absolute;
+  top: 0;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+}
+
+.sp-pin.side-right .sp-pin-body {
+  left: 14px;
+  transform: translateY(-50%);
+}
+
+.sp-pin.side-left .sp-pin-body {
+  right: 14px;
+  transform: translateY(-50%);
+  flex-direction: row-reverse;
+}
+
+.sp-pin.side-top .sp-pin-body {
+  left: 0;
+  bottom: 16px;
+  top: auto;
+  transform: translateX(-50%);
+  flex-direction: column;
+}
+
+.sp-pin.side-bottom .sp-pin-body {
+  left: 0;
+  top: 16px;
+  transform: translateX(-50%);
+  flex-direction: column-reverse;
+}
+
+.sp-connector {
+  width: 26px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold, #E3B96A), color-mix(in srgb, var(--gold, #E3B96A) 25%, transparent));
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.sp-pin.side-left .sp-connector {
+  background: linear-gradient(270deg, var(--gold, #E3B96A), color-mix(in srgb, var(--gold, #E3B96A) 25%, transparent));
+}
+
+.sp-pin.side-top .sp-connector,
+.sp-pin.side-bottom .sp-connector {
+  width: 2px;
+  height: 16px;
+}
+
+/* ---------- Compact Memory Tag (Completed or Info 3D Parts) ---------- */
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid color-mix(in srgb, var(--sage) 60%, var(--border));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sp-chip:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: var(--gold);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+
+.sp-chip .sp-check {
+  color: var(--sage);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sp-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-pin.is-info .sp-chip {
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--border));
+  cursor: default;
+}
+
+.sp-pin.is-info.is-clickable .sp-chip {
+  cursor: pointer;
+}
+
+/* ---------- Active Interactive Callout Card (Directly on 3D Part) ---------- */
+.sp-card {
+  width: min(295px, 74vw);
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-strong) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 2px solid color-mix(in srgb, var(--accent) 68%, var(--gold));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: spCardPop 0.26s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.sp-pin.is-done .sp-card {
+  border-color: color-mix(in srgb, var(--sage) 68%, var(--gold));
+}
+
+@keyframes spCardPop {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.sp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sp-card-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sp-pin.is-done .sp-card-badge {
+  color: var(--sage);
+}
+
+.sp-card-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sp-card-close:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.sp-card-title {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.sp-card-desc {
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.sp-card-action {
+  margin-top: 3px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 16px rgba(184, 93, 59, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sp-card-action:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.sp-card-action.is-sage {
+  background: var(--sage);
+  box-shadow: 0 6px 16px rgba(75, 107, 88, 0.28);
+}
+
+.sp-card-hint {
+  font-size: 0.69rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- Top-Center Spatial Scene Banner (Replaces Cluttered Right Header) ---------- */
+.sp-stage-header {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(640px, calc(100% - 340px));
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  z-index: 8;
+}
+
+.sp-stage-header-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sp-stage-title {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-stage-sub {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-stage-progress {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sp-stage-progress.is-complete {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+/* ---------- Floating Insight Pill (Brief Feedback Right in 3D Stage) ---------- */
+.sp-feedback-pill {
+  position: fixed;
+  left: 50%;
+  top: 112px;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 18;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-strong) 95%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid var(--sage);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.sp-feedback-pill.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Universal Compact Spatial Stage Dock (Auto-Upgraded .side-panel) ---------- */
+.side-panel.sp-dock-mode {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 16px !important;
+  transform: translateX(-50%);
+  width: min(580px, calc(100% - 36px)) !important;
+  max-height: 36vh !important;
+  padding: 14px 18px !important;
+  border-radius: 22px !important;
+  gap: 9px !important;
+  z-index: 9;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.side-panel.sp-dock-mode.sp-collapsed {
+  max-height: 48px !important;
+  overflow: hidden !important;
+  padding: 10px 16px !important;
+}
+
+.side-panel.sp-dock-mode.sp-collapsed > *:not(.sp-dock-bar) {
+  display: none !important;
+}
+
+.sp-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sp-dock-bar h3 {
+  font-family: var(--font-serif);
+  font-size: 1.08rem !important;
+  margin: 0 !important;
+  line-height: 1.25;
+}
+
+.sp-dock-toggle {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sp-dock-toggle:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* When a scene is in Full 3D Spatial Pin mode, hide the old side-panel cleanly */
+.side-panel.sp-hidden-panel {
+  display: none !important;
+}
+
+/* Completion Floating Action Pill (bottom-right) for Full 3D Spatial Scenes */
+.sp-complete-pill {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 12;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-strong) 94%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid var(--sage);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  animation: spCardPop 0.28s ease both;
+}
+
+.sp-complete-pill span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sage);
+}
+
+@media (max-width: 960px) {
+  .sp-stage-header {
+    top: 48px;
+    max-width: calc(100% - 24px);
+    padding: 7px 14px;
+  }
+  .sp-stage-sub {
+    display: none;
+  }
+  .sp-card {
+    width: min(250px, 76vw);
+    padding: 11px 12px;
+  }
+  .sp-chip {
+    max-width: 180px;
+    font-size: 0.72rem;
+  }
+  .side-panel.sp-dock-mode {
+    bottom: 12px !important;
+    width: calc(100% - 24px) !important;
+    max-height: 40vh !important;
+  }
+}

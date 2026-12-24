@@ -115,8 +115,12 @@
     currentRoute = route;
     var hudEl = document.getElementById('scene-hud');
     hudEl.innerHTML = '';
+    if (hudEl.dataset) hudEl.dataset.spatialMode = '';
     if (ns.Scenes && ns.Scenes[route]) {
       ns.Scenes[route].mount(hudEl, opts);
+    }
+    if (ns.SpatialUI && ns.SpatialUI.enhanceScenePanel) {
+      ns.SpatialUI.enhanceScenePanel(route, hudEl);
     }
     if (ns.SutraReader && ns.SutraReader.updateContextButton) {
       ns.SutraReader.updateContextButton(route, opts);
